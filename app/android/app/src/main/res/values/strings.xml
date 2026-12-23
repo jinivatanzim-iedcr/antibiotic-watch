@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Antibiotic Watch</string>
+    <string name="title_activity_main">Antibiotic Watch</string>
+    <string name="package_name">bd.gov.iedcr.antibioticwatch</string>
+    <string name="custom_url_scheme">bd.gov.iedcr.antibioticwatch</string>
+</resources>
