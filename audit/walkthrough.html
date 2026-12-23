@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Antibiotic Watch works</title>
+<meta name="claude:search" content="A click-through explainer of Antibiotic Watch at the IMCI corner. The viewer taps the medicine for each child on an invented register page, for cough or cold and for diarrhoea without blood, and watches the dashboard fill in. Then come the district heatmap and funnel plot, the Saturday message to the UH&FPO, the Bangla feedback card, the supervisor visit and the next week. Green and white, with an open paper register and a phone counter, in English and Bangla. A walkthrough or interactive demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Kalam:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1613);--ink:light-dark(#13201a,#e5eee9);--mut:light-dark(#4f5f57,#a5b5ad);--line:light-dark(#d5dfda,#2b3b33);--pan:light-dark(#eaf3ee,#14221b);--g:light-dark(#0b5d45,#5cc9a0);--band:light-dark(#0b5d45,#0a3427);--red:light-dark(#c8242f,#ff7676);--grey:light-dark(#8b9891,#7b8c84)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hind Siliguri",system-ui,"Nirmala UI",sans-serif;overflow-x:clip}
+h1,h2{font-weight:700;line-height:1.12;letter-spacing:-.01em;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:clamp(25px,3.2vw,34px)}p{margin:0;max-width:66ch}
+.band{padding:clamp(30px,4.5vw,60px) max(5vw,16px)}.in{max-width:1180px;margin-inline:auto}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px 48px;align-items:center}
+.who{font-size:15px;font-weight:600;color:var(--g);margin-bottom:6px}.mut{color:var(--mut)}h2+p,p+p{margin-top:10px}
+button{font:inherit;font-size:16px;font-weight:600;color:inherit;min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}button:hover{border-color:var(--g)}
+:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick+p{margin-top:14px}.pick button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:var(--bg)}
+.row{display:grid;grid-template-columns:10.5em minmax(0,1fr) 7.4em;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.row>b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trk{position:relative;height:26px;background:color-mix(in srgb,var(--line) 55%,transparent)}.trk i{display:block;height:100%;transition:width .4s}.trk u{position:absolute;top:-10px;bottom:-10px;border-left:2px dashed var(--ink)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.row .trk{grid-column:1/-1;grid-row:2}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+<style>
+header,#count{background:var(--band);color:#fff}
+header{padding:clamp(18px,2.6vw,30px) max(5vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;gap:14px 32px;justify-content:space-between;align-items:start}
+.top p{color:#d5ebe2;margin-top:8px}
+.lang{display:flex;border:1px solid #ffffff80;border-radius:8px;overflow:hidden}
+.lang button{border:0;border-radius:0;background:transparent;color:#fff}.lang button[aria-pressed=true]{background:#fff;color:#0b5d45}
+.steps{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:16px;align-items:center;font-weight:600}
+.steps a{color:#fff;display:flex;align-items:center;min-height:44px;padding:0 4px;text-underline-offset:5px;text-decoration-color:#ffffff70}
+.steps span{color:#9fd0bd}
+</style>
+<div class="in">
+ <div class="top">
+  <div><h1 data-t="h1">How Antibiotic Watch works</h1>
+  <p data-t="lead">A child with an ordinary cough, or diarrhoea without blood, does not need an antibiotic. Every Saturday we count how many got one last week, and tell the IMCI corner and the UH&amp;FPO.</p></div>
+  <div class="lang" role="group" aria-label="Language"><button id="en" aria-pressed="true">English</button><button id="bn" aria-pressed="false">বাংলা</button></div>
+ </div>
+ <nav class="steps" aria-label="Steps"><a href="#count" data-t="s1">Count</a><span>→</span><a href="#dcheck" data-t="s10">Double check</a><span>→</span><a href="#compare" data-t="s2">Compare</a><span>→</span><a href="#district" data-t="s6">District view</a><span>→</span><a href="#calc" data-t="s8">Red line</a><span>→</span><a href="#sms" data-t="s7">UH&amp;FPO message</a><span>→</span><a href="#tell" data-t="s3">Card</a><span>→</span><a href="#visit" data-t="s4">Visit log</a><span>→</span><a href="#checks" data-t="s9">Checks</a><span>→</span><a href="#again" data-t="s5">Count again</a></nav>
+</div>
+</header>
+
+<section id="count">
+<style>
+#count{padding:18px max(5vw,16px) clamp(34px,4.5vw,60px)}
+.ills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.ills button{background:transparent;border-color:#ffffff80;color:#fff}.ills button[aria-pressed=true]{background:#ffe07a;border-color:#ffe07a;color:#13201a}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:16px 30px;margin-top:34px}.how b{display:block;font-size:19px}.how span{color:#d5ebe2;display:block;line-height:1.4}
+.desk{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:26px;align-items:start}
+.paper{background:#fdfefd;color:#1c2b45;border-radius:3px;box-shadow:0 14px 30px #00000045,-6px 5px 0 #dfe8e3,-12px 10px 0 #c3d3cb;margin-left:12px;padding:14px 0 10px;overflow:hidden}
+.paper h2{font-size:18px;color:#1c2b45;padding:0 16px}.paper p{font-size:14px;color:#56637a;padding:0 16px 8px;margin:0}
+.reg{width:100%;border-collapse:collapse;table-layout:fixed}
+.reg th{font-size:13px;font-weight:600;text-align:left;color:#3d4c66;border-block:1.5px solid #7c93b8;padding:5px 8px;line-height:1.25}
+.reg td{font-family:Kalam,"Hind Siliguri",cursive;font-size:17px;line-height:1.2;color:#1b3f91;height:36px;padding:2px 8px;border-bottom:1px solid #b9cae4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reg th+th,.reg td+td{border-left:1px solid #e3b7bb}
+.reg th:nth-child(1){width:10%}.reg th:nth-child(2){width:8%}.reg th:nth-child(3){width:13%}.reg th:nth-child(4){width:11%}.reg th:nth-child(5){width:12%}.reg th:nth-child(6){width:16%}
+.reg.reg2 th:nth-child(1){width:17%}.reg.reg2 th:nth-child(2){width:15%}.reg.reg2 th:nth-child(3){width:30%}.reg.reg2 th:nth-child(4){width:auto}
+.ask{background:#fff1a8;color:#13201a;border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.4;margin:8px 0 0}
+.reg td s{display:block;height:11px;border-radius:6px;background:#c5cedd;width:80%}
+.reg tr.now td{background:#ffe98a}.reg tr.done td{opacity:.55}
+.phone{background:#fff;color:#13201a;border-radius:26px;border:9px solid #10201a;padding:16px;box-shadow:0 14px 30px #00000045}
+.phone .who{color:#0b5d45;margin:0}.phone h3{margin:0 0 10px;font-size:21px;line-height:1.2}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.keys button,.ph2 button{background:#f2f7f4;border-color:#c8d8d0;color:#13201a;padding:6px 8px;line-height:1.2;font-size:15px}
+.keys button:last-child:nth-child(even){grid-column:1/-1}.keys button:first-child{grid-column:1/-1;background:#0b5d45;color:#fff;border-color:#0b5d45}
+.ph2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ph2 button{flex:1 1 auto;background:#fff}
+#msg{min-height:1.5em;font-size:15px;color:#a11c26;font-weight:600;margin-top:8px}
+.tally{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:12px 0 6px}
+.tally i{aspect-ratio:1;border-radius:4px;border:1.5px solid #c2cfc8}.tally .x{background:#c8242f;border-color:#c8242f}.tally .n{background:#8fc7b0;border-color:#8fc7b0}.tally .w{background:repeating-linear-gradient(45deg,#8b9891 0 2px,#fff 2px 5px)}
+.sum{font-size:15px;margin:0}.sum b{color:#c8242f}
+.res{font-size:60px;font-weight:700;line-height:1;color:#c8242f;margin:4px 0}
+@media(max-width:860px){.desk{grid-template-columns:minmax(0,1fr)}.phone{max-width:460px;width:100%;margin-inline:auto}}
+@media(max-width:520px){.reg .hp{display:none}.reg th:nth-child(1){width:17%}.reg th:nth-child(2){width:12%}.reg th:nth-child(4){width:19%}.reg th:nth-child(5){width:19%}.reg.reg2 th:nth-child(1){width:20%}.reg.reg2 th:nth-child(2){width:17%}.reg.reg2 th:nth-child(3){width:33%}.reg td{font-size:16px;padding:2px 6px}.reg th{padding:5px 6px}}
+</style>
+<div class="in">
+<div class="ills" role="group" aria-label="Illness"><button id="tc" data-t2="c"></button><button id="td" data-t2="d"></button></div>
+<div class="desk">
+ <div class="paper">
+  <h2 id="regT">IMCI register</h2>
+  <p data-t="regN">Example page with invented children. Names are never copied.</p>
+  <table class="reg"><thead><tr><th data-t="cNo">No.</th><th data-t="cDay">Day</th><th class="hp" data-t="cName">Name</th><th data-t="cAge">Age</th><th id="cBr">Breaths a minute</th><th class="hp" data-t="cIll">Illness</th><th data-t="cTx">Treatment</th></tr></thead><tbody id="rows"></tbody></table>
+ </div>
+ <div class="phone" id="phone"></div>
+</div>
+<div class="how">
+ <div><b data-t="e1">Who enters it</b><span data-t="e1b">A nurse or statistician who did not treat the children</span></div>
+ <div><b data-t="e2">When</b><span data-t="e2b">Every Saturday, for the week just ended (Saturday to Thursday)</span></div>
+ <div><b data-t="e5">Where to start</b><span data-t="e5b">Type last week’s first and last serial numbers, say 1201 and 1640. The app picks a random starting child, say 1378, and you go down the register from there.</span></div>
+ <div><b data-t="e3">How</b><span data-t="e3b">Read one line, tap the medicine: 30 children with cough or cold, 20 with diarrhoea</span></div>
+ <div><b data-t="e4">Then</b><span data-t="e4b">The dashboard adds up the taps. Nobody types into it</span></div>
+ <div><b data-t="e6">Double check</b><span data-t="e6b">The app asks for the serial numbers of 10 of these children, picked at random: 5 for a second person this Saturday, 5 kept hidden for the supervisor. They re-tap them without seeing your answers</span></div>
+ <div><b data-t="e7">Pneumonia</b><span data-t="e7b">She also taps the medicine for the first 10 children with pneumonia: a safety check, not part of the red line</span></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="dcheck">
+<style>
+#dcheck{background:var(--pan)}
+.dcw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px 36px;align-items:start;margin-top:18px}
+.sers{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}.sers span{padding:6px 11px;border-radius:6px;border:1.5px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;background:var(--bg)}.sers .cur{border-color:#10201a;background:#ffe98a;color:#13201a}.sers .ok{border-color:var(--g);color:var(--g)}.sers .bad{border-color:var(--red);color:var(--red)}
+.cmpT{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}.cmpT th,.cmpT td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.cmpT th{font-size:13px;color:var(--mut);font-weight:600}.cmpT .m{color:var(--g);font-weight:700}.cmpT .x{color:var(--red);font-weight:700}
+.reg.reg2 td{white-space:normal;height:auto;padding-block:6px;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}#dres{max-width:760px}
+.verd{margin-top:12px;padding:12px 14px;border-radius:8px;font-weight:600;line-height:1.45}.verd.ok{background:#d5ede0;color:#13201a}.verd.bad{background:#fde2e2;color:#7a1219}
+.ph3 .keys button.sel{background:#ffe07a;border-color:#10201a;font-weight:700}.ph3 .stepq{font-weight:700;margin:12px 0 8px}.ph3 .keys button:first-child{background:#f2f7f4;color:#13201a;border-color:#c8d8d0}.ph3 .keys button.sel:first-child{background:#ffe07a}
+@media(max-width:860px){.dcw{grid-template-columns:minmax(0,1fr)}.ph3{max-width:460px;width:100%;margin-inline:auto}}
+</style>
+<div class="in">
+ <p class="who" data-t="wd">The second person every Saturday, and the supervisor at a visit</p>
+ <h2 data-t="hd">Checking 5 rows, not 30</h2>
+ <p data-t="pd">The second person does not redo the count and does not type the first and last serial numbers. During the count, the app asked the nurse to type the serial numbers of 10 children it had picked at random; she did not know which ones in advance. The second person's phone shows 5 of those numbers, and the other 5 are kept hidden for the supervisor's next visit, who checks them the same way. For each number, the checker finds that row in the register and taps the illness, then the medicine, without seeing the nurse's answers. Use the two buttons to try both.</p>
+ <div class="dcw">
+  <div><div class="vt" role="group" aria-label="Who checks"><button id="dwp" data-dw="p"></button><button id="dws" data-dw="s"></button></div><b id="dwT"></b><div class="sers" id="sers"></div>
+   <div class="paper"><h2 data-t="dregT">IMCI register: the 5 rows to check</h2><p data-t="dregN">The same invented register. Yellow is the row to check now.</p><table class="reg reg2"><thead><tr><th data-t="cNo">No.</th><th data-t="cAge">Age</th><th data-t="cIll">Illness</th><th data-t="cTx">Treatment</th></tr></thead><tbody id="drows"></tbody></table></div>
+  </div>
+  <div class="phone ph3" id="dphone"></div>
+ </div>
+ <div id="dres"></div>
+</div>
+</section>
+
+<section class="band" id="compare">
+<div class="in two">
+ <div><p class="who" data-t="w2">The corner and the supervisor see this</p><h2 data-t="h2">This is the dashboard, and your taps fill it</h2><p id="cmpP"></p><p class="mut" id="cmpR"></p></div>
+ <div id="cmp"></div>
+</div>
+</section>
+
+<section class="band" id="district">
+<style>
+#district{background:var(--pan)}
+.vt{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}.vt button{background:var(--bg)}.vt button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:var(--bg)}
+.dv{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px 36px;align-items:start}
+.dv h3{margin:0 0 8px;font-size:18px}
+.hmw{overflow-x:auto}
+.hm{width:100%;min-width:500px;border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}
+.hm th{font-size:13px;font-weight:600;color:var(--mut);padding:2px 3px;text-align:center;white-space:nowrap}
+.hm th:first-child,.hm td:first-child{text-align:left;white-space:nowrap}.hm td:first-child{padding-right:8px;font-size:15px}
+.hm td+td{text-align:center;font-size:14px;height:34px;border-radius:4px}
+.hm td.f{outline:3px solid var(--ink);outline-offset:-3px;font-weight:700}
+.hm td.pend{border:2px dashed var(--mut);color:var(--mut);background:none}
+.hm tr.me td:first-child{font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px;color:var(--mut)}.key span{display:inline-flex;align-items:center;gap:6px}.key i{display:inline-block;width:18px;height:14px;border-radius:3px;border:1px solid var(--line)}
+.fun svg{width:100%;height:auto;display:block}
+.sp{margin-top:30px}.sp h3{margin:0 0 4px;font-size:18px}.spg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5em),1fr));gap:10px;margin-top:10px}.spg div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}.spg i{font-style:normal;display:block;font-size:14px;font-weight:600}.spg b{display:block;font-size:22px;margin:2px 0}.spg span{font-size:13px;color:var(--mut);display:block;line-height:1.35}
+@media(max-width:960px){.dv{grid-template-columns:minmax(0,1fr)}.fun{max-width:560px}}@media(max-width:520px){.hm{min-width:0}.hm tr>:nth-child(2),.hm tr>:nth-child(3),.hm tr>:nth-child(4),.hm tr>:nth-child(5){display:none}.hm td+td{font-size:13px}.hm td:first-child{font-size:14px;white-space:normal;line-height:1.2}.hm th{font-size:12px}}
+</style>
+<div class="in">
+ <p class="who" data-t="w6">The civil surgeon and every UH&amp;FPO see this each Saturday</p>
+ <h2 data-t="h6b">The district view: a heatmap and a funnel plot</h2>
+ <p data-t="p6">Your count is this week’s figure for UHC C. The heatmap shows every IMCI corner of the district for eight weeks. The funnel plot shows this week: each dot is a corner, placed by how many children were counted. Above the red line two weeks in a row means a red flag.</p>
+ <div class="vt" role="group" aria-label="Illness"><button data-v="c" id="vc"></button><button data-v="d" id="vd"></button></div>
+ <div class="dv">
+  <div><h3 id="hmT"></h3><div class="hmw"><table class="hm" id="hm"></table></div><div class="key" id="hmK"></div></div>
+  <div class="fun"><h3 id="fnT"></h3><div id="fn"></div><p class="mut" id="fnP"></p></div>
+ </div>
+ <div class="sp"><h3 data-t="spH">Safety and quality panel, UHC C</h3><p class="mut" data-t="spN">These figures raise no red flag. The supervisor looks at them at each visit, and a jump in blanks or in the pneumonia share sets off an alarm.</p><div class="spg" id="spg"></div></div>
+ <p class="mut" data-t="n6">All figures are invented. In the pilot the limits come from the first eight weeks and are agreed with DGHS.</p>
+</div>
+</section>
+
+<section class="band" id="calc">
+<style>
+#calc .fx{font-size:clamp(19px,2.4vw,26px);font-weight:700;background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:16px 0;overflow-x:auto;white-space:nowrap}
+.stp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:6px}.stp th,.stp td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:16px}.stp th{font-size:14px;color:var(--mut);font-weight:600}.stp td:last-child,.stp th:last-child{text-align:right}.stp td:last-child{font-weight:700}.stp tr:last-child td{border-bottom:2px solid var(--ink)}.stp tr:last-child td:last-child{color:var(--red)}
+.nb{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.nb button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:var(--bg)}
+.stp td:nth-child(2),.stp td:last-child{white-space:nowrap}@media(max-width:520px){.stp th,.stp td{font-size:14px;padding:8px 4px}}
+#calc code{font-size:15px;background:var(--pan);border:1px solid var(--line);border-radius:4px;padding:3px 6px;word-break:break-all}
+</style>
+<div class="in two">
+ <div><p class="who" data-t="wc">Where the red line comes from</p><h2 data-t="hc">The red line is the top of the 95% confidence interval around the district average</h2>
+ <p data-t="pc1">Two numbers go in. p is the district average: all children given an antibiotic without indication at every corner in the first eight weeks, divided by all children counted. In this example it is 5 in 30, or 0.167. n is how many children one corner counted this week.</p>
+ <div class="fx" aria-label="Red line equals p plus 1.96 times the square root of p times 1 minus p, divided by n">p + 1.96 × √( p × (1 − p) ÷ n )</div>
+ <p class="mut" data-t="pc2">1.96 is the figure for a 95% confidence interval. In Excel, with p in cell B1 and n in cell B2:</p><p><code>=B1+1.96*SQRT(B1*(1-B1)/B2)</code></p>
+ <p data-t="pc3">Fewer children give a wider interval, so a quiet corner has a higher red line. One week above the line turns a heatmap cell orange; two weeks in a row make a red flag.</p></div>
+ <div><b data-t="qc">Pick how many children the corner counted</b><div class="nb" id="nb" role="group" aria-label="Children counted"></div><table class="stp" id="stp"></table><p id="stpP"></p></div>
+</div>
+</section>
+
+<section class="band" id="sms">
+<style>
+.bub{background:var(--pan);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:16px 18px;max-width:470px;width:100%;margin-inline:auto;font-size:17px;line-height:1.5}
+.bub p+p{margin-top:8px}.bub .hd{font-size:14px;font-weight:600;color:var(--mut)}.bub .fl{color:var(--red);font-weight:700}.bub .ok{color:var(--g);font-weight:600}
+.wg{margin-top:18px;border-top:1px solid var(--line)}.wg div{display:grid;grid-template-columns:11em minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+@media(max-width:520px){.wg div{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<div class="in two">
+ <div><p class="who" data-t="w7">The UH&amp;FPO gets this every Saturday</p><h2 data-t="h7">A plain message: what share of children got an antibiotic without indication</h2>
+ <p data-t="p7">It goes out the same afternoon as the count, in Bangla or English. How it is sent (SMS, email or the DHIS2 app) is for DGHS MIS to decide.</p>
+ <div class="wg"><div><b data-t="g1">IMCI corner provider</b><span data-t="g1b">A Bangla card with the corner’s own figures</span></div><div><b data-t="g2">UH&amp;FPO</b><span data-t="g2b">This message; on a red flag, a visit to record</span></div><div><b data-t="g3">Civil surgeon</b><span data-t="g3b">The district heatmap and funnel plot</span></div></div>
+ <p class="mut" data-t="n7">Without indication: the child had only a cough or cold, or diarrhoea without blood, and nothing else that needs an antibiotic.</p></div>
+ <div class="bub" id="bub" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="band" id="tell">
+<style>
+#tell{background:var(--pan)}
+.card{background:#fff;color:#13201a;max-width:430px;width:100%;margin-inline:auto;box-shadow:0 10px 26px #0000002e;border-radius:6px;overflow:hidden}
+.card div{padding:16px 20px}.card .hd{background:#0b5d45;color:#fff;font-weight:700;font-size:19px;padding-block:12px}
+.card .ln{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:12px 0;font-size:18px}.card .ln b{font-size:36px;line-height:1.1;color:#c8242f;white-space:nowrap}.card .sm{font-size:16px;padding-top:2px}
+.card .say{background:#fff1a8;font-size:18px;font-weight:600;line-height:1.5}.card .say small{display:block;font-size:15px;font-weight:600;color:#5b4a00}
+</style>
+<div class="in two">
+ <div><p class="who" data-t="w3">The IMCI corner provider gets this</p><h2 data-t="h3">One Bangla card, with words to use when a parent asks for an antibiotic</h2>
+ <p data-t="p3">The card shows the corner only its own figures. Corners are not ranked in public.</p>
+ <p style="margin-bottom:4px"><b data-t="tH">How the card gets to the corner</b></p><ol class="dl" style="margin-top:0;padding-left:1.3em;line-height:1.5"><li data-t="t1">The count is saved and double-checked.</li><li data-t="t2">The app makes a one-page A5 card from it. Nobody types it.</li><li data-t="t3">It is printed at the upazila health complex office and pinned at the corner the same day.</li><li data-t="t4">A phone copy goes to the corner’s providers and to the UH&amp;FPO.</li><li data-t="t5">Each provider taps “received”. At visits the supervisor checks it is on the wall.</li></ol>
+ <p class="mut" id="cardEn"></p></div>
+ <div class="card" lang="bn"><div class="hd">আইএমসিআই কর্নারের সাপ্তাহিক কার্ড</div><div class="ln"><span>সর্দি-কাশি</span><b id="cC"></b></div><div class="ln"><span>রক্ত ছাড়া ডায়রিয়া</span><b id="cD"></b></div><div class="sm">এতজন শিশু অ্যান্টিবায়োটিক পেয়েছে, যাদের তা লাগার কথা নয়।</div><div class="say"><small>মা-বাবাকে বলুন</small>সাধারণ সর্দি-কাশি বা রক্ত ছাড়া ডায়রিয়ায় অ্যান্টিবায়োটিক লাগে না। ডায়রিয়ায় ওআরএস ও জিংক দিন। শ্বাসকষ্ট, পায়খানায় রক্ত বা খেতে না পারলে সঙ্গে সঙ্গে আসুন।</div></div>
+</div>
+</section>
+
+<section class="band" id="visit">
+<style>
+.slip{border-top:3px solid var(--ink);border-bottom:1px solid var(--line);padding:14px 0 18px}.slip b{display:block}.slip .act{font-size:20px;font-weight:600;line-height:1.35;margin-top:4px}.slip .pick{margin:8px 0 16px}
+.vg{align-items:start;margin-top:22px}.vg>div:first-child{align-self:start}.vg h3{margin:0 0 10px;font-size:19px}
+.tsk{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:var(--bg)}.tsk .tg{display:inline-block;font-size:13px;font-weight:700;border-radius:5px;padding:2px 8px;margin-bottom:4px}.tsk .tg.r{background:#c8242f;color:#fff}.tsk .tg.y{background:#ffe07a;color:#13201a}.tsk b{display:block;font-size:17px}.tsk span{display:block;color:var(--mut);font-size:15px}.tsk .st{color:var(--ink);font-weight:600;margin-top:4px}.tsk .st.ok{color:var(--g)}.tsk .st.late{color:var(--red)}
+#vdate{font:inherit;font-size:17px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin:6px 0 16px}
+.pri{background:var(--g)!important;border-color:var(--g)!important;color:var(--bg)!important}
+.vlw{overflow-x:auto;margin-top:6px}.vlt{width:100%;min-width:640px;border-collapse:collapse;font-size:15px}.vlt th,.vlt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.vlt th{font-size:13px;color:var(--mut);font-weight:600}.vlt .ok{color:var(--g);font-weight:700}.vlt .late{color:var(--red);font-weight:700}
+</style>
+<div class="in">
+ <p class="who" data-t="w4">The UH&amp;FPO or IMCI supervisor does this</p><h2 data-t="h4">Every visit is entered on its date and kept in a visit log</h2>
+ <p data-t="p4">Each Saturday the app puts tasks on the UH&amp;FPO’s list, each with a deadline. On the day of the visit, the supervisor enters it on the phone with that date, and the app keeps it in the visit log. A high figure is a signal, not proof.</p>
+ <div class="two vg">
+  <div>
+   <h3 data-t="tlh">Task list for UHC C, from Saturday 19 December</h3>
+   <div id="tasks"></div>
+  </div>
+  <div class="slip">
+   <b data-t="vtl">Which task is this visit for?</b><div class="pick" id="vtk"></div>
+   <b data-t="vdl">Visit date</b><input type="date" id="vdate" min="2026-12-19" max="2027-01-31" value="2026-12-22" aria-label="Visit date">
+   <b data-t="vbl">Who visited</b><div class="pick" id="vby"></div>
+   <b data-t="vpl">Parent check: how many of the 5 parents’ answers matched the register?</b><div class="pick" id="vpc"></div>
+   <b data-t="vrl">Recount of the 5 hidden serial numbers</b><p id="vrc" style="margin:4px 0 16px"></p>
+   <b data-t="q4">What was the reason? Choose one.</b><div class="pick" id="why"></div>
+   <b class="mut" data-t="a4">What was agreed</b><p class="act" id="act"></p>
+   <b data-t="vresl" style="margin-top:16px">Result</b><div class="pick" id="vres"></div>
+   <div class="pick"><button data-vs="save" class="pri" data-t="vsave">Save the visit</button><button data-vs="clear" data-t="vclear">Clear the log</button></div>
+  </div>
+ </div>
+ <h3 data-t="vlh" style="margin:26px 0 8px;font-size:19px">Visit log, UHC C</h3>
+ <div id="vlog"></div>
+</div>
+</section>
+
+<section class="band" id="checks">
+<style>
+#checks{background:var(--pan)}
+.ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:22px 30px;margin-top:20px}
+.ck>div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.ck h3{margin:0 0 2px;font-size:20px}.ck .ct{color:var(--red);font-weight:600;margin:0 0 10px}.ck p{margin:4px 0}
+.ck ol{margin:12px 0 0;padding-left:1.3em}.ck li{margin:7px 0;line-height:1.45}
+.ifw{margin-top:22px;background:#fff1a8;color:#13201a;border-radius:8px;padding:14px 18px}
+</style>
+<div class="in">
+ <p class="who" data-t="wk">If someone enters wrong data</p>
+ <h2 data-t="hk">Two checks catch wrong data</h2>
+ <p data-t="pk">Wrong data can get in at two points: the counter taps the wrong answer, by mistake or on purpose, or a provider writes the register wrongly so that a red flag clears.</p>
+ <div class="ck">
+  <div><h3 data-t="k1h">Weekly double check</h3><p class="ct" data-t="k1c">Catches wrong taps by the counter</p>
+   <p><b data-t="kw">Who:</b> <span data-t="k1w">a second person named by the UH&amp;FPO, who does not prescribe at the corner and did not do the count, for example the nursing supervisor</span></p>
+   <p><b data-t="kn">When:</b> <span data-t="k1n">every Saturday, before the card goes out</span></p>
+   <ol><li data-t="k1s1">During the count, the app picks 10 of the counted children at random and asks the counter to type their serial numbers. The checker gets 5 of them; the other 5 are kept hidden for the supervisor.</li><li data-t="k1s2">The checker finds those rows in the register and taps the illness and the medicine, without seeing the counter’s answers.</li><li data-t="k1s3">4 or 5 match: the figure stands. 2 or more differ: both sit with the register and correct it.</li><li data-t="k1s4">The card and the message go out only after this. Target: the same answer for 90% of children.</li></ol></div>
+  <div><h3 data-t="k2h">Supervisor check</h3><p class="ct" data-t="k2c">Catches wrong entries in the register</p>
+   <p><b data-t="kw">Who:</b> <span data-t="k2w">the UH&amp;FPO, or a medical officer he names who does not work at that corner</span></p>
+   <p><b data-t="kn">When:</b> <span data-t="k2n">every red flag, before a flag closes, on an app alarm, and once a month without notice</span></p>
+   <ol><li data-t="k2s1">Ask 5 parents leaving the corner what medicine they got, look at the ticket and the packet, and match it with the register.</li><li data-t="k2s2">Recount: check the 5 serial numbers kept hidden from the count, tapping the illness and the medicine. The app compares them one by one with the counter.</li><li data-t="k2s3">Compare the children’s antibiotic syrup issued in the dispensary book with the register.</li><li data-t="k2s4">Write what was found in the visit log.</li></ol></div>
+ </div>
+ <p class="ifw"><b data-t="kf">If wrong data is found:</b> <span data-t="kfb">the figures are corrected and the flag opens again. The UH&amp;FPO deals with it privately; if it happens again, the civil surgeon is told.</span></p>
+ <p class="mut" data-t="kx">No check can catch a provider who tells a parent to buy an antibiotic at a pharmacy and writes nothing. The parent check finds some of this, not all.</p>
+</div>
+</section>
+
+<section class="band" id="again">
+<style>#again{background:var(--pan)}.grp+.grp{margin-top:26px}.grp h3{margin:0 0 8px;font-size:20px;display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline}.grp h3 em{font-style:normal;font-size:16px;color:var(--mut)}.grp h3 .hi{color:var(--red)}.grp h3 .lo{color:var(--g)}#again .pick{margin-top:16px}#again .pick button{background:var(--bg)}#again .pick button[aria-pressed=true]{background:var(--g)}</style>
+<div class="in two">
+ <div><p class="who" data-t="w5">The same count, next Saturday</p><h2 data-t="h5">The next count shows whether the visit helped with cough or cold</h2>
+ <p id="agP"></p><div class="pick" id="out"></div><p class="mut" data-t="n5">Both results are invented examples. Only a pilot can show the real effect.</p></div>
+ <div id="ag"></div>
+</div>
+</section>
+
+<section class="band" id="new">
+<style>
+#new{background:var(--band);color:#fff}
+.flow{display:grid;grid-template-columns:8.5em repeat(3,minmax(0,1fr));gap:10px 34px;margin-top:26px;align-items:stretch}
+.flow>b{align-self:center;font-size:19px}.flow div{position:relative;padding:14px 16px;border-radius:6px;background:#ffffff1c;line-height:1.4}
+.flow div strong{display:block}.flow div+div::before{content:"→";position:absolute;left:-27px;top:50%;transform:translateY(-50%);font-size:22px;color:#9fd0bd}
+.flow .lost{background:none;border:2px dashed #ffffff80}.flow .add{background:#fff;color:#13201a}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:22px 36px;margin-top:36px;border-top:1px solid #ffffff50;padding-top:24px}
+.facts b{display:block;font-size:19px;line-height:1.3}.facts span{color:#d5ebe2}
+@media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr);gap:26px 0}.flow>b{margin-bottom:-16px}.flow div+div::before{left:50%;top:-25px;transform:translateX(-50%) rotate(90deg)}}
+</style>
+<div class="in">
+ <h2 data-t="h6">What is new: the antibiotic figure is no longer lost</h2>
+ <div class="flow">
+  <b data-t="today">Today</b><div><strong data-t="f1">Paper register</strong><span data-t="f1b">Illness and treatment</span></div><div><strong data-t="f2">Monthly IMCI form</strong><span data-t="f2b">Illness only</span></div><div class="lost"><strong data-t="f3">DHIS2</strong><span data-t="f3b">No antibiotic figure for these children</span></div>
+  <b data-t="withus">With Antibiotic Watch</b><div><strong data-t="f1">Paper register</strong><span data-t="f1b">Illness and treatment</span></div><div class="add"><strong data-t="f4">Saturday count</strong><span data-t="f4b">30 children with cough or cold, 20 with diarrhoea without blood</span></div><div class="add"><strong data-t="f5">Card, message, flag and visit</strong><span data-t="f5b">The corner and the UH&amp;FPO hear the result the same day</span></div>
+ </div>
+ <div class="facts">
+  <div><b data-t="k1">A check for children who do need an antibiotic</b><span data-t="k1b">Each week the app also checks that children with pneumonia got amoxicillin.</span></div>
+  <div><b data-t="k2">Nothing new for the provider to fill in</b><span data-t="k2b">Someone else counts every Saturday, in about 15 to 20 minutes. No names, photos or AI are used.</span></div>
+  <div><b data-t="k3">It depends on the register</b><span data-t="k3b">The count works only where the medicine, and blood in the stool, are written down. We check this first in one upazila.</span></div>
+ </div>
+</div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i),SC=60,lim=k=>{const p=k.mid/k.N;return 100*(p+1.96*Math.sqrt(p*(1-p)/k.N))};
+// day, age, breaths, code (n none, a amoxicillin, z azithromycin, c cefixime, w not written)
+const R=[[12,'8m',44,'n'],[12,'2y',32,'a'],[12,'14m',36,'n'],[12,'3y',30,'z'],[12,'5m',46,'n'],[12,'4y',28,'n'],[12,'11m',42,'c'],[12,'2y',34,'n'],[13,'7m',45,'n'],[13,'18m',35,'a'],[13,'3y',29,'n'],[13,'10m',43,'w'],[13,'2y',31,'n'],[13,'4y',26,'z'],[13,'6m',47,'n'],[15,'13m',37,'c'],[15,'3y',28,'n'],[15,'9m',41,'a'],[15,'2y',33,'n'],[15,'4m',48,'n'],[15,'20m',34,'n'],[15,'4y',27,'z'],[15,'12m',38,'n'],[17,'3y',30,'a'],[17,'8m',44,'n'],[17,'2y',32,'w'],[17,'16m',36,'c'],[17,'5m',45,'z'],[17,'3y',29,'n'],[17,'10m',42,'a']];
+// diarrhoea: third value is blood in stool; code b = blood written, so the child is skipped
+const D=[[12,'9m','No','n'],[12,'2y','No','n'],[12,'14m','No','m'],[12,'3y','No','n'],[13,'7m','No','n'],[13,'2y','Yes','b'],[13,'18m','No','p'],[13,'11m','No','n'],[13,'4y','No','n'],[13,'8m','No','n'],[15,'16m','No','w'],[15,'2y','No','n'],[15,'10m','No','z'],[15,'3y','No','n'],[15,'6m','No','n'],[15,'20m','No','n'],[15,'13m','No','m'],[17,'9m','No','n'],[17,'3y','Yes','b'],[17,'2y','No','n'],[17,'15m','No','p'],[17,'8m','No','n']];
+const K={c:{R,N:30,last:11,mid:5,en:'Cough or cold',bn:'সর্দি-কাশি',ill:'Cough, cold'},d:{R:D,N:20,last:6,mid:3,en:'Diarrhoea without blood',bn:'রক্ত ছাড়া ডায়রিয়া',ill:'Diarrhoea'}};
+const TX={c:{n:['Syp. Paracetamol','Nose drops, advice'],a:['Syp. Amoxicillin'],z:['Syp. Azithromycin'],c:['Syp. Cefixime'],w:['']},d:{n:['ORS, Zinc'],m:['ORS, Metronidazole'],p:['ORS, Ciprofloxacin'],z:['ORS, Azithromycin'],w:[''],b:['ORS, Ciprofloxacin']}};
+const BN={h1:'অ্যান্টিবায়োটিক ওয়াচ কীভাবে কাজ করে',lead:'সাধারণ সর্দি-কাশি বা রক্ত ছাড়া ডায়রিয়ায় শিশুর অ্যান্টিবায়োটিক লাগে না। প্রতি শনিবার আমরা গুনি গত সপ্তাহে কতজন শিশু তা পেয়েছে, আর আইএমসিআই কর্নার ও ইউএইচএফপিওকে জানাই।',s1:'গোনা',s2:'তুলনা',s3:'কার্ড',s6:'জেলার চিত্র',s7:'ইউএইচএফপিওর বার্তা',s4:'পরিদর্শন খাতা',s5:'আবার গোনা',e1:'কে এন্ট্রি দেন',e1b:'একজন নার্স বা পরিসংখ্যানবিদ, যিনি শিশুদের চিকিৎসা দেননি',e2:'কখন',e2b:'প্রতি শনিবার, সদ্য শেষ হওয়া সপ্তাহের (শনিবার থেকে বৃহস্পতিবার) জন্য',e3:'কীভাবে',e3b:'একটি সারি পড়ে ওষুধের বোতামে চাপ: সর্দি-কাশির ৩০ জন, ডায়রিয়ার ২০ জন',e4:'তারপর',e4b:'ড্যাশবোর্ড নিজেই যোগ করে। সেখানে কাউকে কিছু লিখতে হয় না',regN:'উদাহরণের পাতা, শিশুরা কাল্পনিক। নাম কখনো নেওয়া হয় না।',cDay:'তারিখ',cName:'নাম',cAge:'বয়স',cIll:'অসুখ',cTx:'চিকিৎসা',w2:'কর্নার ও সুপারভাইজার এটা দেখেন',h2:'এটাই ড্যাশবোর্ড, আপনার চাপেই এটি ভরে',w3:'আইএমসিআই কর্নারের সেবাদাতা এটা পান',h3:'একটি বাংলা কার্ড, মা-বাবা অ্যান্টিবায়োটিক চাইলে কী বলবেন তা-ও লেখা থাকে',p3:'কার্ডে কর্নার শুধু নিজের হিসাব দেখে। কর্নারগুলোর কোনো প্রকাশ্য ক্রমতালিকা হয় না।',w4:'ইউএইচএফপিও বা আইএমসিআই সুপারভাইজার এটা করেন',h4:'প্রতিটি পরিদর্শন তার তারিখসহ লেখা হয় এবং পরিদর্শন খাতায় থাকে',p4:'প্রতি শনিবার অ্যাপ ইউএইচএফপিওর তালিকায় সময়সীমাসহ কাজ যোগ করে। পরিদর্শনের দিনই সুপারভাইজার সেই তারিখ দিয়ে ফোনে তা লেখেন, আর অ্যাপ তা পরিদর্শন খাতায় রাখে। বেশি সংখ্যা একটি সংকেত, প্রমাণ নয়।',q4:'কারণ কী ছিল? একটি বেছে নিন।',a4:'যা ঠিক হলো',w5:'পরের শনিবার একই গোনা',h5:'সর্দি-কাশির পরের গোনাতেই বোঝা যায় পরিদর্শনে কাজ হলো কি না',n5:'দুটি ফলই কাল্পনিক উদাহরণ। আসল ফল কেবল পাইলটেই জানা যাবে।',h6:'নতুন কী: অ্যান্টিবায়োটিকের হিসাব আর হারায় না',today:'এখন',withus:'অ্যান্টিবায়োটিক ওয়াচ থাকলে',f1:'কাগজের রেজিস্টার',f1b:'অসুখ ও চিকিৎসা',f2:'মাসিক আইএমসিআই ফরম',f2b:'শুধু অসুখ',f3:'ডিএইচআইএস২',f3b:'এই শিশুদের অ্যান্টিবায়োটিকের হিসাব নেই',f4:'শনিবারের গোনা',f4b:'সর্দি-কাশির ৩০ জন, রক্ত ছাড়া ডায়রিয়ার ২০ জন শিশু',f5:'কার্ড, বার্তা, সংকেত ও পরিদর্শন',f5b:'কর্নার ও ইউএইচএফপিও একই দিনে ফল জানতে পারেন',k1:'যার অ্যান্টিবায়োটিক দরকার, তার জন্যও যাচাই',k1b:'নিউমোনিয়ার শিশুরা অ্যামোক্সিসিলিন পেল কি না, অ্যাপ প্রতি সপ্তাহে তা-ও দেখে।',k2:'সেবাদাতার বাড়তি লেখার কাজ নেই',k2b:'অন্য একজন প্রতি শনিবার প্রায় ১৫ থেকে ২০ মিনিটে গোনেন। নাম, ছবি বা এআই লাগে না।',k3:'সবকিছু রেজিস্টারের ওপর নির্ভর করে',w6:'সিভিল সার্জন ও প্রত্যেক ইউএইচএফপিও প্রতি শনিবার এটা দেখেন',h6b:'জেলার চিত্র: হিটম্যাপ ও ফানেল প্লট',p6:'আপনার গোনাই এই সপ্তাহে UHC C-এর হিসাব। হিটম্যাপে জেলার প্রতিটি আইএমসিআই কর্নারের আট সপ্তাহের হার দেখা যায়। ফানেল প্লটে এই সপ্তাহের ছবি: প্রতিটি বিন্দু একটি কর্নার, কতজন শিশু গোনা হলো সে অনুযায়ী বসানো। পরপর দুই সপ্তাহ লাল রেখার উপরে থাকলে লাল সংকেত।',n6:'সব সংখ্যা কাল্পনিক। পাইলটে প্রথম আট সপ্তাহ থেকে সীমা ঠিক হবে এবং ডিজিএইচএস তা অনুমোদন করবে।',w7:'ইউএইচএফপিও প্রতি শনিবার এটা পান',h7:'একটি সহজ বার্তা: কত শতাংশ শিশু প্রয়োজন ছাড়াই অ্যান্টিবায়োটিক পেয়েছে',p7:'গোনার দিন বিকেলেই বাংলা বা ইংরেজিতে বার্তা যায়। কীভাবে পাঠানো হবে (এসএমএস, ইমেইল বা ডিএইচআইএস২ অ্যাপ), তা ডিজিএইচএস এমআইএস ঠিক করবে।',g1:'আইএমসিআই কর্নারের সেবাদাতা',g1b:'কর্নারের নিজের হিসাবসহ একটি বাংলা কার্ড',g2:'ইউএইচএফপিও',g2b:'এই বার্তা; লাল সংকেত হলে পরিদর্শন করে লিখে রাখা',g3:'সিভিল সার্জন',g3b:'জেলার হিটম্যাপ ও ফানেল প্লট',n7:'প্রয়োজন ছাড়াই মানে: শিশুর শুধু সর্দি-কাশি, বা রক্ত ছাড়া ডায়রিয়া ছিল, অ্যান্টিবায়োটিক লাগে এমন আর কিছু ছিল না।',k3b:'রেজিস্টারে ওষুধের নাম আর পায়খানায় রক্তের কথা লেখা থাকলেই গোনা সম্ভব। আগে একটি উপজেলায় এটা যাচাই করা হবে।',s8:'লাল রেখা',s9:'যাচাই',e5:'কোথা থেকে শুরু',e5b:'গত সপ্তাহের প্রথম আর শেষ ক্রমিক নম্বর লিখুন, ধরুন ১২০১ আর ১৬৪০। অ্যাপ এলোমেলোভাবে একটি শুরুর শিশু বেছে নেয়, ধরুন ১৩৭৮, আর সেখান থেকে রেজিস্টারে নিচের দিকে গুনবেন।',e6:'দ্বিতীয়বার যাচাই',e6b:'অ্যাপ এলোমেলোভাবে এদের ১০ জনের ক্রমিক নম্বর চায়: ৫টি এই শনিবার দ্বিতীয় জনের জন্য, ৫টি সুপারভাইজারের জন্য লুকানো থাকে। তারা আপনার উত্তর না দেখে আবার চাপেন',e7:'নিউমোনিয়া',e7b:'নিউমোনিয়ার প্রথম ১০ জন শিশুর ওষুধও চাপেন: এটা নিরাপত্তা যাচাই, লাল রেখার অংশ নয়',s10:'দ্বিতীয় যাচাই',cNo:'নম্বর',wd:'প্রতি শনিবার দ্বিতীয় জন, আর পরিদর্শনে সুপারভাইজার',hd:'যাচাই: ৩০টি নয়, ৫টি সারি',pd:'দ্বিতীয় জন আবার পুরো গোনা করেন না, প্রথম ও শেষ ক্রমিক নম্বরও লেখেন না। গোনার সময় অ্যাপ এলোমেলোভাবে বেছে নেওয়া ১০ জন শিশুর ক্রমিক নম্বর নার্সকে লিখতে বলেছিল; কোন শিশু, তা তিনি আগে জানতেন না। দ্বিতীয় জনের ফোনে এর ৫টি নম্বর আসে, বাকি ৫টি সুপারভাইজারের পরের পরিদর্শনের জন্য লুকানো থাকে; তিনিও একইভাবে যাচাই করেন। প্রতিটি নম্বরের জন্য যাচাইকারী রেজিস্টারে সারিটি খুঁজে নার্সের উত্তর না দেখে আগে অসুখ, পরে ওষুধ চাপেন। দুটি বোতাম চেপে দুটোই দেখুন।',dsr:'দ্বিতীয় জনের কাছে পাঠানো ৫টি ক্রমিক নম্বর',dregT:'আইএমসিআই রেজিস্টার: যাচাইয়ের ৫টি সারি',dregN:'একই কাল্পনিক রেজিস্টার। হলুদ সারিটি এখন যাচাই করতে হবে।',spH:'নিরাপত্তা ও মান প্যানেল, UHC C',spN:'এই হিসাব থেকে লাল সংকেত ওঠে না। প্রতি পরিদর্শনে সুপারভাইজার এগুলো দেখেন; খালি ঘর বা নিউমোনিয়ার অংশ হঠাৎ বাড়লে সতর্কবার্তা আসে।',wc:'লাল রেখা কোথা থেকে আসে',hc:'লাল রেখা হলো জেলার গড়ের চারপাশের ৯৫% কনফিডেন্স ইন্টারভালের ঊর্ধ্বসীমা',pc1:'এতে দুটি সংখ্যা লাগে। p হলো জেলার গড়: প্রথম আট সপ্তাহে সব কর্নারে প্রয়োজন ছাড়াই অ্যান্টিবায়োটিক পাওয়া শিশুর সংখ্যাকে মোট গোনা শিশুর সংখ্যা দিয়ে ভাগ। এই উদাহরণে তা ৩০ জনে ৫ জন, অর্থাৎ ০.১৬৭। n হলো এই সপ্তাহে একটি কর্নারে গোনা শিশুর সংখ্যা।',pc2:'১.৯৬ হলো ৯৫% কনফিডেন্স ইন্টারভালের সংখ্যা। এক্সেলে, B1 ঘরে p আর B2 ঘরে n থাকলে:',pc3:'কম শিশু গোনা হলে ইন্টারভাল বড় হয়, তাই ছোট কর্নারের লাল রেখা উঁচুতে থাকে। এক সপ্তাহ রেখার উপরে থাকলে হিটম্যাপের ঘর কমলা হয়; পরপর দুই সপ্তাহ থাকলে লাল সংকেত।',qc:'কর্নারে কতজন শিশু গোনা হয়েছে তা বেছে নিন',tH:'কার্ড কীভাবে কর্নারে পৌঁছায়',t1:'গোনা সংরক্ষণ ও দ্বিতীয়বার যাচাই হয়।',t2:'অ্যাপ তা থেকে এক পাতার A5 কার্ড বানায়। কাউকে টাইপ করতে হয় না।',t3:'উপজেলা স্বাস্থ্য কমপ্লেক্সের অফিসে ছাপা হয় এবং একই দিনে কর্নারে টাঙানো হয়।',t4:'কর্নারের সেবাদাতা ও ইউএইচএফপিওর ফোনে একটি কপি যায়।',t5:'প্রত্যেক সেবাদাতা “পেয়েছি” চাপেন। পরিদর্শনে সুপারভাইজার দেখেন কার্ডটি দেয়ালে আছে কি না।',wk:'কেউ ভুল তথ্য দিলে',hk:'দুটি যাচাই ভুল তথ্য ধরে',pk:'দুই জায়গায় ভুল তথ্য ঢুকতে পারে: যিনি গোনেন তিনি ভুল বা ইচ্ছা করে ভুল বোতাম চাপতে পারেন, অথবা লাল সংকেত সরাতে সেবাদাতা রেজিস্টারে ভুল লিখতে পারেন।',k1h:'সাপ্তাহিক দ্বিতীয় যাচাই',k1c:'যিনি গোনেন তার ভুল চাপ ধরে',kw:'কে:',k1w:'ইউএইচএফপিওর মনোনীত দ্বিতীয় একজন, যিনি কর্নারে ওষুধ লেখেন না এবং এই সপ্তাহে গোনেননি, যেমন নার্সিং সুপারভাইজার',kn:'কখন:',k1n:'প্রতি শনিবার, কার্ড পাঠানোর আগে',k1s1:'গোনার সময় অ্যাপ গোনা শিশুদের মধ্য থেকে এলোমেলোভাবে ১০ জন বেছে তাদের ক্রমিক নম্বর লিখতে বলে। যাচাইকারী এর ৫টি পান; বাকি ৫টি সুপারভাইজারের জন্য লুকানো থাকে।',k1s2:'যাচাইকারী রেজিস্টারে সেই সারিগুলো খুঁজে প্রথমজনের উত্তর না দেখে অসুখ ও ওষুধ চাপেন।',k1s3:'৫ জনে ৪ বা ৫ জন মিললে হিসাব ঠিক থাকে। ২ বা তার বেশি না মিললে দুজনে রেজিস্টার দেখে ঠিক করেন।',k1s4:'এরপরই কার্ড ও বার্তা যায়। লক্ষ্য: ৯০% শিশুর ক্ষেত্রে একই উত্তর।',k2h:'সুপারভাইজারের যাচাই',k2c:'রেজিস্টারের ভুল লেখা ধরে',k2w:'ইউএইচএফপিও, অথবা তার মনোনীত একজন মেডিকেল অফিসার, যিনি ওই কর্নারে কাজ করেন না',k2n:'প্রতিটি লাল সংকেতে, সংকেত বন্ধের আগে, অ্যাপের সতর্কবার্তায়, আর মাসে একবার আগে না জানিয়ে',k2s1:'কর্নার থেকে বের হওয়া ৫ জন মা-বাবাকে জিজ্ঞেস করুন কী ওষুধ পেয়েছেন, টিকিট ও ওষুধের প্যাকেট দেখুন, তারপর রেজিস্টারের সঙ্গে মেলান।',k2s2:'পুনর্গণনা: গোনার সময় লুকিয়ে রাখা ৫টি ক্রমিক নম্বর যাচাই করুন, অসুখ ও ওষুধ চেপে। অ্যাপ একে একে গণনাকারীর সঙ্গে মেলায়।',k2s3:'ডিসপেনসারি বইয়ে শিশুদের অ্যান্টিবায়োটিক সিরাপ কত গেছে তা রেজিস্টারের সঙ্গে মেলান।',k2s4:'যা পেলেন পরিদর্শন খাতায় লিখুন।',tlh:'UHC C-এর কাজের তালিকা, শনিবার ১৯ ডিসেম্বর থেকে',vlh:'পরিদর্শন খাতা, UHC C',vtl:'এই পরিদর্শন কোন কাজের জন্য?',vdl:'পরিদর্শনের তারিখ',vbl:'কে পরিদর্শন করেছেন',vpl:'মা-বাবার যাচাই: ৫ জনের মধ্যে কতজনের উত্তর রেজিস্টারের সঙ্গে মিলেছে?',vrl:'লুকানো ৫টি ক্রমিক নম্বরের পুনর্গণনা',vresl:'ফল',vsave:'পরিদর্শন সংরক্ষণ করুন',vclear:'খাতা মুছুন',kf:'ভুল তথ্য পাওয়া গেলে:',kfb:'হিসাব ঠিক করা হয় এবং সংকেত আবার খোলে। ইউএইচএফপিও বিষয়টি গোপনে দেখেন; আবার ঘটলে সিভিল সার্জনকে জানানো হয়।',kx:'সেবাদাতা যদি কিছু না লিখে মা-বাবাকে ফার্মেসি থেকে অ্যান্টিবায়োটিক কিনতে বলেন, কোনো যাচাই তা ধরতে পারে না। মা-বাবাকে জিজ্ঞেস করলে এর কিছুটা ধরা পড়ে, সবটা নয়।'};
+const EN={};document.querySelectorAll('[data-t]').forEach(e=>EN[e.dataset.t]=e.textContent);
+const KEY=[['n','No antibiotic','অ্যান্টিবায়োটিক নয়'],['a','Amoxicillin','অ্যামোক্সিসিলিন'],['z','Azithromycin','অ্যাজিথ্রোমাইসিন'],['c','Cefixime','সেফিক্সিম'],['p','Ciprofloxacin','সিপ্রোফ্লক্সাসিন'],['m','Metronidazole','মেট্রোনিডাজল'],['o','Another antibiotic','অন্য অ্যান্টিবায়োটিক'],['w','Not written','লেখা নেই'],['b','Blood in stool: skip','পায়খানায় রক্ত: বাদ']];
+const WHY=[['Parents asked for it','মা-বাবা চেয়েছেন','Use the sentence on the card, and tell parents which danger signs mean "come back at once".','কার্ডের কথাগুলো বলবেন, আর কোন বিপদচিহ্ন দেখলে সঙ্গে সঙ্গে আসতে হবে তা বুঝিয়ে দেবেন।'],['Breaths were not counted','শ্বাস গোনা হয়নি','Count breaths for one full minute for every child with a cough, and write the number down.','কাশি আছে এমন প্রতিটি শিশুর শ্বাস পুরো এক মিনিট গুনবেন এবং সংখ্যাটি লিখবেন।'],['Training gap','প্রশিক্ষণের ঘাটতি','Go through the IMCI chart for cough together, and book a place on the next refresher.','কাশির আইএমসিআই চার্টটি একসঙ্গে দেখা হলো, পরের রিফ্রেশার প্রশিক্ষণে নাম দেওয়া হলো।'],['Blood in stool was not asked','পায়খানায় রক্তের কথা জিজ্ঞেস করা হয়নি','Ask about blood in the stool for every child with diarrhoea, and write the answer down.','ডায়রিয়ার প্রতিটি শিশুর পায়খানায় রক্ত আছে কি না জিজ্ঞেস করবেন এবং উত্তরটি লিখবেন।'],['ORS, zinc or paracetamol ran out','ওআরএস, জিংক বা প্যারাসিটামল ছিল না','Report the shortage, and do not give an antibiotic in its place.','ঘাটতির কথা জানাবেন, তার বদলে অ্যান্টিবায়োটিক দেবেন না।'],['Wrong entry in the register','রেজিস্টারে ভুল লেখা','Write illness and medicine at the same time. Five entries will be checked next week.','অসুখ ও ওষুধ একসঙ্গে লিখবেন। পরের সপ্তাহে পাঁচটি লেখা মিলিয়ে দেখা হবে।']];
+const FALL=[8,6],STAY=[12,13];
+const DIST={weeks:["24 Oct", "31 Oct", "7 Nov", "14 Nov", "21 Nov", "28 Nov", "5 Dec", "12 Dec"],p0:{c:5/30,d:3/20},rows:{"c":[["District hospital",30,[5,4,6,5,4,5,6,5]],["UHC A",30,[4,5,3,4,5,4,3,4]],["UHC B",30,[6,5,6,7,6,5,6,5]],["UHC C",30,[7,8,7,8,8,8,11,12]],["UHC D",30,[3,4,4,3,5,4,4,3]],["UHC E",30,[5,6,5,6,5,6,5,6]],["UHC F",30,[6,7,6,5,7,6,11,7]],["UHC G",30,[4,4,5,4,3,5,4,4]],["UHC H",18,[3,4,3,4,3,4,5,6]]],"d":[["District hospital",20,[3,2,3,3,2,3,3,2]],["UHC A",20,[2,3,2,2,3,2,2,3]],["UHC B",20,[3,3,4,3,3,4,3,3]],["UHC C",20,[4,5,4,5,4,5,6,5]],["UHC D",20,[2,2,3,2,2,3,2,2]],["UHC E",20,[3,4,3,4,3,3,4,3]],["UHC F",20,[4,3,4,3,4,3,4,4]],["UHC G",20,[7,8,6,7,8,7,8,8]],["UHC H",12,[2,1,2,2,1,2,2,2]]]}};
+let S={t:'c',c:27,d:18,l:'en',y:0,o:0,m:0,v:'c',n:10,ask:0,da:[],sa:[],dw:'p',dil:'',vd:'2026-12-22',vb:'u',vp:5,vr:0,vt:'f',log:[]};
+const CK=[['c',3],['c',10],['c',22],['d',6],['d',15]],SK=[['c',1],['c',14],['c',27],['d',3],['d',12]],isAny=(q,j)=>CK.concat(SK).some(z=>z[0]==q&&z[1]==j),SER=(q,j)=>(q=='c'?1378:1408)+j,isCk=(q,j)=>CK.some(z=>z[0]==q&&z[1]==j);
+const bn=()=>S.l=='bn',d=x=>bn()?String(x).replace(/\d/g,c=>'০১২৩৪৫৬৭৮৯'[c]):String(x),bd=x=>String(x).replace(/\d/g,c=>'০১২৩৪৫৬৭৮৯'[c]),L=(e,b)=>bn()?b:e,pc=(x,n)=>Math.round(100*x/n);
+const age=a=>{const k=a.slice(-1),v=d(a.slice(0,-1));return k=='m'?v+L(' mo',' মাস'):v+L(' yr',' বছর')};
+const wil=(x,n)=>{const z=1.96,p=x/n,q=1+z*z/n,c=p+z*z/2/n,h=z*Math.sqrt(p*(1-p)/n+z*z/4/n/n);return[Math.round(100*(c-h)/q),Math.round(100*(c+h)/q)]};
+const bar=(n,v,lm,c,t)=>`<div class="row"><span>${n}</span><span class="trk"><i style="width:${Math.min(100,v*100/SC)}%;background:${c}"></i><u style="left:${lm*100/SC}%"></u></span><b>${t||d(Math.round(v))+'%'}</b></div>`;
+const isX=c=>'azcpmo'.includes(c);
+function draw(){
+ document.documentElement.lang=S.l;$('en').setAttribute('aria-pressed',!bn());$('bn').setAttribute('aria-pressed',bn());
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=(bn()?BN:EN)[e.dataset.t]);
+ const st=q=>{const k=K[q],seen=k.R.slice(0,S[q]),n=seen.filter(r=>r[3]!='b').length;return{k,n,x:seen.filter(r=>isX(r[3])).length,w:seen.filter(r=>r[3]=='w').length,done:S[q]>=k.R.length}};
+ const A={c:st('c'),d:st('d')},q=S.t,{k,n,x,w,done}=A[q],at=S[q],len=k.R.length,from=Math.max(0,Math.min(len-10,Math.floor(Math.min(at,len-1)/10)*10)),nm=k=>L(k.en,k.bn);
+ for(const z of['c','d']){$('t'+z).textContent=nm(K[z])+' ('+d(K[z].N)+')';$('t'+z).setAttribute('aria-pressed',z==q)}
+ $('regT').textContent=L('IMCI register: '+(q=='c'?'cough or cold':'diarrhoea')+', 2 months to 5 years','আইএমসিআই রেজিস্টার: '+(q=='c'?'সর্দি-কাশি':'ডায়রিয়া')+', ২ মাস থেকে ৫ বছর');
+ $('cBr').textContent=q=='c'?L('Breaths a minute','মিনিটে শ্বাস'):L('Blood in stool','পায়খানায় রক্ত');
+ $('rows').innerHTML=k.R.slice(from,from+10).map((r,i)=>{const j=from+i,t=TX[q][r[3]];return`<tr class="${j<at?'done':j==at?'now':''}"><td>${SER(q,j)}</td><td>${r[0]}</td><td class="hp"><s></s></td><td>${r[1].slice(-1)=='m'?r[1].slice(0,-1)+' mo':r[1].slice(0,-1)+' yr'}</td><td>${r[2]}</td><td class="hp">${k.ill}</td><td>${t[j%t.length]}</td></tr>`}).join('');
+ const sq=k.R.map((r,i)=>[r,i]).filter(z=>z[0][3]!='b').map(([r,i])=>`<i class="${i<at?(isX(r[3])?'x':r[3]=='w'?'w':'n'):''}"></i>`).join('');
+ const tal=`<div class="tally" aria-hidden="true">${sq}</div><p class="sum">${L('Red: antibiotic. Green: none. Striped: not written.','লাল: অ্যান্টিবায়োটিক। সবুজ: দেওয়া হয়নি। ডোরাকাটা: লেখা নেই।')}</p>`,oth=q=='c'?'d':'c';
+ $('phone').innerHTML=`<p class="who">${L('A nurse or statistician counts','একজন নার্স বা পরিসংখ্যানবিদ গোনেন')}</p>`+(done
+ ?`<h3>${L('Count finished','গোনা শেষ')}</h3><div class="res">${d(pc(x,n))}%</div><p class="sum">${L(`<b>${x} of ${n}</b> children with ${q=='c'?'an ordinary cough or cold':'diarrhoea without blood'} got an antibiotic. ${w} had no treatment written.`,`${q=='c'?'সাধারণ সর্দি-কাশির':'রক্ত ছাড়া ডায়রিয়ার'} ${d(n)} জন শিশুর মধ্যে <b>${d(x)} জন</b> অ্যান্টিবায়োটিক পেয়েছে। ${d(w)} জনের চিকিৎসা লেখা নেই।`)}</p>${tal}<div class="ph2">${A[oth].done?'':`<button data-t2="${oth}" class="go">${L('Now count: ','এবার গুনুন: ')+nm(K[oth])}</button>`}<button data-a="zero">${L('Count again from the first child','প্রথম শিশু থেকে আবার গুনুন')}</button></div>`
+ :`<h3>${k.R[at][3]=='b'?L('What does the yellow row say?','হলুদ সারিতে কী লেখা?'):L(`Child ${n+1} of ${k.N}: what does the yellow row say?`,`${d(k.N)} জনের মধ্যে ${d(n+1)} নম্বর শিশু: হলুদ সারিতে কী লেখা?`)}</h3><div class="keys">${KEY.filter(z=>q=='d'||z[0]!='b').map(z=>`<button data-k="${z[0]}">${L(z[1],z[2])}</button>`).join('')}</div><p id="msg" role="status">${S.m!=1?'':k.R[at][3]=='b'?L('Blood in stool says Yes, so skip this child.','পায়খানায় রক্ত আছে, তাই এই শিশু বাদ।'):L('Look at the yellow row again.','হলুদ সারিটি আবার দেখুন।')}</p>${S.ask?`<p class="ask">${L(`The app asked: “Type this child’s serial number.” The nurse typed ${S.ask}. This child goes on a hidden check list, for the second person this Saturday or for the supervisor’s next visit. She did not know that before she tapped, and her answer is now locked.`,`অ্যাপ জানতে চেয়েছে: “এই শিশুর ক্রমিক নম্বর লিখুন।” নার্স লিখেছেন ${bd(S.ask)}। এই শিশু একটি লুকানো যাচাই তালিকায় গেল: এই শনিবার দ্বিতীয় জনের জন্য, অথবা সুপারভাইজারের পরের পরিদর্শনের জন্য। চাপার আগে তিনি তা জানতেন না, আর তার উত্তর এখন বদলানো যাবে না।`)}</p>`:''}${tal}<p class="sum">${L(`<b>${x}</b> of ${n} got an antibiotic so far`,`এ পর্যন্ত ${d(n)} জনের মধ্যে <b>${d(x)}</b> জন অ্যান্টিবায়োটিক পেয়েছে`)}</p><div class="ph2"><button data-a="undo"${at?'':' disabled'}>${L('Undo','ফিরে যান')}</button><button data-a="all">${L('Finish for me','বাকিটা গুনে দিন')}</button></div>`);
+ const lc=d(Math.round(lim(K.c))),ld=d(Math.round(lim(K.d))),iv=wil(12,30);
+ $('cmpP').textContent=L(`The dashed line is the red line, the top of the 95% confidence interval around the district average: ${lc}% for cough or cold and ${ld}% for diarrhoea in this example. Your corner is UHC C. The interval is wider when fewer children are counted.`,`কাটা দাগটি লাল রেখা, জেলার গড়ের চারপাশের ৯৫% কনফিডেন্স ইন্টারভালের ঊর্ধ্বসীমা: এই উদাহরণে সর্দি-কাশিতে ${lc}%, ডায়রিয়ায় ${ld}%। আপনার কর্নার UHC C। কম শিশু গোনা হলে ইন্টারভাল বড় হয়।`);
+ $('cmpR').textContent=L(`One high week alone is never a red flag, because 30 children give only a rough figure. With 12 of 30 (40%), the 95% confidence interval for this corner's true rate is ${iv[0]}% to ${iv[1]}%. Two high weeks in a row open a red flag.`,`শুধু এক সপ্তাহ বেশি হলেই লাল সংকেত ওঠে না, কারণ ৩০ জন শিশু থেকে কেবল মোটামুটি ধারণা পাওয়া যায়। ৩০ জনে ১২ জন (৪০%) হলে এই কর্নারের আসল হারের ৯৫% কনফিডেন্স ইন্টারভাল ${d(iv[0])}% থেকে ${d(iv[1])}%। পরপর দুই সপ্তাহ বেশি হলে লাল সংকেত ওঠে।`);
+ $('cmp').innerHTML=['c','d'].map(z=>{const a=A[z],k=a.k,l=lim(k),v=a.n?100*a.x/a.n:0,hi=v>l,left=k.N-a.n,f=a.done?(hi&&100*k.last/k.N>l?['hi',L('Red flag: two high weeks','লাল সংকেত: পরপর দুই সপ্তাহ বেশি')]:['lo',L('Under the limit','সীমার নিচে')]):['',L(`${left} ${left==1?'child':'children'} left to count`,`আর ${d(left)} জন গোনা বাকি`)];
+ return`<div class="grp"><h3>${nm(k)}<em class="${f[0]}">${f[1]}</em></h3>`+bar(L('Last week','গত সপ্তাহ'),100*k.last/k.N,l,100*k.last/k.N>l?'var(--red)':'var(--g)')+bar(a.done?L('This week','এই সপ্তাহ'):L('This week so far','এই সপ্তাহে এ পর্যন্ত'),v,l,hi?'var(--red)':'var(--g)',a.n?`${d(a.x)}/${d(a.n)} = ${d(Math.round(v))}%`:'–')+bar(L('District average','জেলার গড়'),100*k.mid/k.N,l,'var(--grey)')+'</div>'}).join('');
+ const X=A.c.done?A.c.x:12,Y=A.d.done?A.d.x:5;$('cC').textContent=bd(X)+' / '+bd(30);$('cD').textContent=bd(Y)+' / '+bd(20);
+ $('cardEn').textContent=bn()?'কার্ডের কথাগুলো ব্যবহারের আগে জাতীয় আইএমসিআই কর্মসূচি অনুমোদন করবে।':`In English, the card says: ${X} of 30 children with cough or cold and ${Y} of 20 with diarrhoea without blood got an antibiotic they should not need. Tell parents: "A cold or diarrhoea without blood needs no antibiotic. Give ORS and zinc for diarrhoea. Come at once if breathing is hard, there is blood in the stool, or the child cannot feed." The national IMCI programme approves the wording before use.`;
+ $('why').innerHTML=WHY.map((q,i)=>`<button data-w="${i}" aria-pressed="${i==S.y}">${L(q[0],q[1])}</button>`).join('');$('act').textContent=L(WHY[S.y][2],WHY[S.y][3]);
+ {const fd=s=>new Date(s+'T00:00:00').toLocaleDateString(bn()?'bn-BD':'en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}),VT={f:[L('Red flag visit','লাল সংকেতের পরিদর্শন'),'2026-12-26'],m:[L('Monthly visit without notice','আগে না জানিয়ে মাসিক পরিদর্শন'),'2026-12-29']},VB={u:L('UH&FPO','ইউএইচএফপিও'),m:L('Medical officer named by the UH&FPO','ইউএইচএফপিওর মনোনীত মেডিকেল অফিসার')},RS=[L('Real prescribing problem','সত্যিকারের প্রেসক্রিপশন সমস্যা'),L('Recording problem','লেখার সমস্যা'),L('Wrong data found','ভুল তথ্য পাওয়া গেছে'),L('Nothing found','কিছু পাওয়া যায়নি')];
+ const onT=e=>e.t=='f'?e.d<='2026-12-26':e.d=='2026-12-29',okS=(a,i)=>a[0]==SK[i][0]&&a[1]==K[SK[i][0]].R[SK[i][1]][3],rcN=S.sa.length==5?S.sa.filter(okS).length:null;
+ if($('vdate').value!=S.vd)$('vdate').value=S.vd;
+ $('vtk').innerHTML=['f','m'].map(t=>`<button data-vt="${t}" aria-pressed="${S.vt==t}">${VT[t][0]}</button>`).join('');
+ $('vby').innerHTML=['u','m'].map(t=>`<button data-vb="${t}" aria-pressed="${S.vb==t}">${VB[t]}</button>`).join('');
+ $('vpc').innerHTML=[5,4,3,2,1,0].map(n=>`<button data-vp="${n}" aria-pressed="${S.vp==n}">${d(n)}</button>`).join('');
+ $('vrc').innerHTML=rcN==null?L('Not done yet. Do it in <a href="#dcheck">Checking 5 rows</a> with the Supervisor button; the result comes here by itself.','এখনো হয়নি। <a href="#dcheck">যাচাই অংশে</a> সুপারভাইজার বোতাম দিয়ে করুন; ফল নিজে থেকেই এখানে আসবে।'):L(`<b style="display:inline">${rcN} of 5</b> matched the counter (from the check above).`,`<b style="display:inline">৫টির ${d(rcN)}টি</b> গণনাকারীর সঙ্গে মিলেছে (ওপরের যাচাই থেকে)।`);
+ $('vres').innerHTML=RS.map((t,i)=>`<button data-vr="${i}" aria-pressed="${S.vr==i}">${t}</button>`).join('');
+ const st=t=>{const e=S.log.find(x=>x.t==t);return e?(onT(e)?`<span class="st ok">${L(`Done on ${fd(e.d)}: on time`,`${fd(e.d)} তারিখে সম্পন্ন: সময়মতো`)}</span>`:`<span class="st late">${L(`Done on ${fd(e.d)}: late`,`${fd(e.d)} তারিখে সম্পন্ন: দেরিতে`)}</span>`):`<span class="st">${L('Open','খোলা')}</span>`};
+ $('tasks').innerHTML=`<div class="tsk"><span class="tg r">${L('Red flag','লাল সংকেত')}</span><b>${L('Cough or cold: visit by '+fd('2026-12-26'),'সর্দি-কাশি: '+fd('2026-12-26')+'-এর মধ্যে পরিদর্শন')}</b><span>${L('Opened Saturday 19 December: second week above the red line (40%, line 30%).','শনিবার ১৯ ডিসেম্বর খোলা হয়েছে: পরপর দ্বিতীয় সপ্তাহ লাল রেখার উপরে (৪০%, রেখা ৩০%)।')}</span>${st('f')}</div><div class="tsk"><span class="tg y">${L('Monthly visit','মাসিক পরিদর্শন')}</span><b>${L('Without notice: '+fd('2026-12-29'),'আগে না জানিয়ে: '+fd('2026-12-29'))}</b><span>${L('The app picked this day at random. Only the UH&FPO sees it.','অ্যাপ এলোমেলোভাবে দিনটি বেছেছে। শুধু ইউএইচএফপিও তা দেখেন।')}</span>${st('m')}</div>`;
+ $('vlog').innerHTML=S.log.length?`<div class="vlw"><table class="vlt"><thead><tr><th>${L('Date','তারিখ')}</th><th>${L('Task','কাজ')}</th><th>${L('Who','কে')}</th><th>${L('Parent check','মা-বাবার যাচাই')}</th><th>${L('Recount','পুনর্গণনা')}</th><th>${L('Result and reason','ফল ও কারণ')}</th><th>${L('Deadline','সময়সীমা')}</th></tr></thead><tbody>`+[...S.log].sort((a,b)=>a.d<b.d?-1:1).map(e=>`<tr><td>${fd(e.d)}</td><td>${VT[e.t][0]}</td><td>${VB[e.b]}</td><td>${L(`${e.p} of 5`,`৫টির ${d(e.p)}টি`)}</td><td>${e.rc==null?'–':L(`${e.rc} of 5`,`৫টির ${d(e.rc)}টি`)}</td><td>${e.r==3?RS[3]:RS[e.r]+': '+L(WHY[e.y][0],WHY[e.y][1])}</td><td class="${onT(e)?'ok':'late'}">${onT(e)?L('On time','সময়মতো'):L('Late','দেরিতে')}</td></tr>`).join('')+`</tbody></table></div><p class="mut" style="margin-top:8px">${L(`This month: ${S.log.length} visit${S.log.length>1?'s':''} logged, ${S.log.filter(onT).length} on time. These go into the monthly summary and the civil surgeon's screen.`,`এই মাসে: ${d(S.log.length)}টি পরিদর্শন লেখা, ${d(S.log.filter(onT).length)}টি সময়মতো। এগুলো মাসিক সারাংশ ও সিভিল সার্জনের পর্দায় যায়।`)}</p>`:`<p class="mut">${L('No visit saved yet. Fill in the form and tap “Save the visit”. Try a date after 26 December to see a late visit.','এখনো কোনো পরিদর্শন সংরক্ষণ হয়নি। ফরম পূরণ করে “পরিদর্শন সংরক্ষণ করুন” চাপুন। দেরির উদাহরণ দেখতে ২৬ ডিসেম্বরের পরের তারিখ দিন।')}</p>`;}
+ const fu=S.o?STAY:FALL,lk=lim(K.c),cb=(t,v)=>bar(t,100*v/30,lk,100*v/30>lk?'var(--red)':'var(--g)');
+ $('out').innerHTML=[L('If the rate falls','হার কমলে'),L('If it stays high','হার না কমলে')].map((t,i)=>`<button data-o="${i}" aria-pressed="${i==S.o}">${t}</button>`).join('');
+ $('agP').textContent=S.o?L('The rate is still above the limit, so the flag stays open and the supervisor goes back to look for another reason.','হার এখনো সীমার ওপরে, তাই সংকেত খোলা থাকে এবং সুপারভাইজার আবার গিয়ে অন্য কারণ খোঁজেন।'):L('After two weeks back under the limit, the flag closes. The Saturday count goes on.','পরপর দুই সপ্তাহ সীমার নিচে থাকলে সংকেত বন্ধ হয়। শনিবারের গোনা চলতে থাকে।');
+ $('ag').innerHTML=cb(L('Last week','গত সপ্তাহ'),11)+cb(L('This week, then a visit','এই সপ্তাহ, তারপর পরিদর্শন'),12)+cb(L('Next week','পরের সপ্তাহ'),fu[0])+cb(L('The week after','তার পরের সপ্তাহ'),fu[1]);
+ const MB={Oct:'অক্টো',Nov:'নভে',Dec:'ডিসে'},wk=w=>bn()?bd(w.split(' ')[0])+' '+MB[w.split(' ')[1]]:w;
+ const flim=(z,n)=>{const p=DIST.p0[z];return 100*(p+1.96*Math.sqrt(p*(1-p)/n))};
+ const rule=(cs,n,z)=>{let f=false,ra=0,rw=0;return cs.map(c=>{if(c==null)return'pend';const ab=100*c/n>flim(z,n);ra=ab?ra+1:0;rw=ab?0:rw+1;if(!f&&ra>=2)f=true;else if(f&&rw>=2)f=false;return f?'flag':ab?'above':'ok'})};
+ const hc=st=>st=='flag'?['#c8242f','#fff']:st=='above'?['#f2a65a','#13201a']:['#d5ede0','#13201a'];
+ const z=S.v,mine=z=>A[z].done?A[z].x:null;
+ const rows=DIST.rows[z].map(([c,n,cs])=>{const v=c=='UHC C'?[...cs.slice(0,-1),mine(z)]:cs;return{c,n,v,st:rule(v,n,z)}});
+ for(const q of['c','d']){$('v'+q).textContent=nm(K[q]);$('v'+q).setAttribute('aria-pressed',q==z)}
+ $('hmT').textContent=L('Heatmap: share given an antibiotic without indication, coloured against the limit','হিটম্যাপ: প্রয়োজন ছাড়াই অ্যান্টিবায়োটিক পাওয়া শিশুর হার, সীমার তুলনায় রং');
+ $('hm').innerHTML=`<thead><tr><th>${L('IMCI corner','আইএমসিআই কর্নার')}</th>${DIST.weeks.map(w=>`<th>${wk(w)}</th>`).join('')}</tr></thead><tbody>`+rows.map(r=>`<tr class="${r.c=='UHC C'?'me':''}"><td>${r.c=='District hospital'?L('District hospital','জেলা হাসপাতাল'):r.c}${r.n<K[z].N?` (${d(r.n)})`:''}</td>`+r.v.map((c,j)=>{if(c==null)return`<td class="pend" title="${L('Finish your count above','ওপরে গোনা শেষ করুন')}">?</td>`;const p=Math.round(100*c/r.n),[b,t]=hc(r.st[j]),fl=r.st[j]=='flag';return`<td class="${fl?'f':''}" style="background:${b};color:${t}" title="${r.c}, ${DIST.weeks[j]}: ${c}/${r.n}${fl?' – red flag':''}">${d(p)}%</td>`}).join('')+'</tr>').join('')+'</tbody>';
+ $('hmK').innerHTML=[[L('Within the limit','সীমার মধ্যে'),'#d5ede0'],[L('Above the limit this week','এই সপ্তাহে সীমার উপরে'),'#f2a65a'],[L('Red flag: above two weeks in a row','লাল সংকেত: পরপর দুই সপ্তাহ সীমার উপরে'),'#c8242f']].map(q=>`<span><i style="background:${q[1]}"></i>${q[0]}</span>`).join('')+(A[z].done?'':`<span>? ${L('your count is not finished','আপনার গোনা শেষ হয়নি')}</span>`);
+ const x0=48,x1=424,yt=16,yb=262,FX=n=>x0+(n-10)/22*(x1-x0),FY=v=>yb-v/50*(yb-yt);let lp='';for(let n=10;n<=32;n+=.5)lp+=(lp?'L':'M')+FX(n).toFixed(1)+' '+FY(flim(z,n)).toFixed(1);
+ const av=100*DIST.p0[z],pts=rows.filter(r=>r.v.at(-1)!=null).map(r=>({...r,p:100*r.v.at(-1)/r.n,s:r.st.at(-1)}));
+ const lab=r=>r.c=='UHC C'||r.s!='ok'||r.n<K[z].N;
+ $('fnT').textContent=L(`Funnel plot: this week (12 to 17 Dec)`,`ফানেল প্লট: এই সপ্তাহ (১২–১৭ ডিসেম্বর)`);
+ $('fn').innerHTML=`<svg viewBox="0 0 440 316" role="img" aria-label="${L('Funnel plot of this week: share of children given an antibiotic without indication against the number counted, with the district average and the limit','ফানেল প্লট: গোনা শিশুর সংখ্যা অনুযায়ী প্রয়োজন ছাড়াই অ্যান্টিবায়োটিক পাওয়ার হার, জেলার গড় ও সীমাসহ')}">`
+  +[0,10,20,30,40,50].map(v=>`<line x1="${x0}" x2="${x1}" y1="${FY(v)}" y2="${FY(v)}" stroke="var(--line)"/><text x="${x0-8}" y="${FY(v)+5}" text-anchor="end" font-size="14" fill="var(--mut)">${d(v)}%</text>`).join('')
+  +[10,14,18,22,26,30].map(n=>`<text x="${FX(n)}" y="${yb+20}" text-anchor="middle" font-size="14" fill="var(--mut)">${d(n)}</text>`).join('')
+  +`<text x="${(x0+x1)/2}" y="${yb+44}" text-anchor="middle" font-size="15" fill="var(--mut)">${L('Children counted this week','এই সপ্তাহে গোনা শিশু')}</text>`
+  +`<line x1="${x0}" x2="${x1}" y1="${FY(av)}" y2="${FY(av)}" stroke="var(--grey)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${FX(15)}" y="${FY(av)+20}" text-anchor="middle" font-size="15" fill="var(--mut)">${L('District average','জেলার গড়')} ${d(Math.round(av))}%</text>`
+  +`<path d="${lp}" fill="none" stroke="var(--red)" stroke-width="2.5"/><text x="${FX(11)}" y="${FY(flim(z,10.6))-8}" font-size="15" font-weight="600" fill="var(--red)">${L('Red line (top of 95% CI)','লাল রেখা (৯৫% CI-র ঊর্ধ্বসীমা)')}</text>`
+  +pts.map(r=>`<circle cx="${FX(r.n)}" cy="${FY(r.p)}" r="7.5" fill="${r.s=='ok'?'var(--g)':'var(--red)'}" stroke="var(--bg)" stroke-width="2"><title>${r.c}: ${r.v.at(-1)}/${r.n} = ${Math.round(r.p)}%</title></circle>`).join('')
+  +pts.filter(lab).map(r=>`<text x="${FX(r.n)-12}" y="${FY(r.p)+5}" text-anchor="end" font-size="15" font-weight="600" fill="${r.s=='ok'?'var(--g)':'var(--red)'}">${r.c} ${d(Math.round(r.p))}%</text>`).join('')+'</svg>';
+ const fl=pts.filter(r=>r.s=='flag').map(r=>r.c),sm=rows.find(r=>r.n<K[z].N);
+ $('fnP').textContent=(fl.length?L(`Red flag this week: ${fl.join(', ')}.`,`এই সপ্তাহে লাল সংকেত: ${fl.join(', ')}।`):L('No red flag this week.','এই সপ্তাহে কোনো লাল সংকেত নেই।'))+' '+(sm?L(`${sm.c} counted only ${sm.n} children, so its confidence interval is wider and its red line higher (${Math.round(flim(z,sm.n))}% against ${Math.round(flim(z,K[z].N))}%).`,`${sm.c}-এ মাত্র ${d(sm.n)} জন শিশু গোনা হয়েছে, তাই কনফিডেন্স ইন্টারভাল বড় আর লাল রেখা উঁচুতে (${d(Math.round(flim(z,sm.n)))}%, অন্যদের ${d(Math.round(flim(z,K[z].N)))}%)।`):'')+(A[z].done?'':' '+L('Finish your count to see UHC C on the plot.','প্লটে UHC C দেখতে ওপরে গোনা শেষ করুন।'));
+ const one=q=>{const n=K[q].N,x=A[q].done?A[q].x:(q=='c'?12:5),last=DIST.rows[q].find(r=>r[0]=='UHC C')[2],st=rule([...last.slice(0,-1),x],n,q).at(-1),lm=Math.round(flim(q,n)),p=Math.round(100*x/n);return{n,x,st,lm,p}};
+ const mc=one('c'),md=one('d'),ex=!(A.c.done&&A.d.done);
+ const line=(q,m)=>q=='c'?L(`Cough or cold: ${m.x} of ${m.n} children (${m.p}%) got an antibiotic without indication. Limit ${m.lm}%.`,`সর্দি-কাশি: ${d(m.n)} জন শিশুর ${d(m.x)} জন (${d(m.p)}%) প্রয়োজন ছাড়াই অ্যান্টিবায়োটিক পেয়েছে। সীমা ${d(m.lm)}%।`):L(`Diarrhoea without blood: ${m.x} of ${m.n} children (${m.p}%) got an antibiotic without indication. Limit ${m.lm}%.`,`রক্ত ছাড়া ডায়রিয়া: ${d(m.n)} জন শিশুর ${d(m.x)} জন (${d(m.p)}%) প্রয়োজন ছাড়াই অ্যান্টিবায়োটিক পেয়েছে। সীমা ${d(m.lm)}%।`);
+ const stl=m=>m.st=='flag'?`<p class="fl">${L('RED FLAG: second week above the limit. Please visit the corner within 7 days and record what you find.','লাল সংকেত: পরপর দ্বিতীয় সপ্তাহ সীমার উপরে। ৭ দিনের মধ্যে কর্নার পরিদর্শন করে যা পেলেন লিখুন।')}</p>`:m.st=='above'?`<p class="fl">${L('Above the limit this week. No flag yet: a second high week opens one.','এই সপ্তাহে সীমার উপরে। এখনো সংকেত নয়: পরের সপ্তাহেও বেশি হলে লাল সংকেত উঠবে।')}</p>`:`<p class="ok">${L('Within the limit.','সীমার মধ্যে।')}</p>`;
+ {const IL={c:L('Cough or cold','সর্দি-কাশি'),d:L('Diarrhoea without blood','রক্ত ছাড়া ডায়রিয়া'),o:L('Another illness','অন্য অসুখ')},MN=c=>{const k=KEY.find(z=>z[0]==c);return k?L(k[1],k[2]):''},first=([q,j])=>[q,K[q].R[j][3]];
+ const sup=S.dw=='s',LS=sup?SK:CK,AN=sup?S.sa:S.da,di=AN.length,cur=LS[di],ok=(a,f)=>a[0]==f[0]&&a[1]==f[1],sv=x=>d(x),WHO=sup?L('Supervisor','সুপারভাইজার'):L('Second person','দ্বিতীয় জন');
+ $('dwp').textContent=L('Second person, every Saturday','প্রতি শনিবার দ্বিতীয় জন');$('dws').textContent=L('Supervisor, at a visit','পরিদর্শনে সুপারভাইজার');$('dwp').setAttribute('aria-pressed',!sup);$('dws').setAttribute('aria-pressed',sup);
+ $('dwT').textContent=sup?L('The other 5 serial numbers, kept hidden for the supervisor’s visit','সুপারভাইজারের পরিদর্শনের জন্য লুকিয়ে রাখা বাকি ৫টি ক্রমিক নম্বর'):L('The 5 serial numbers sent to the second person','দ্বিতীয় জনের কাছে পাঠানো ৫টি ক্রমিক নম্বর');
+ $('sers').innerHTML=LS.map(([q,j],i)=>{const a=AN[i],cl=i<di?(ok(a,first(LS[i]))?'ok':'bad'):i==di?'cur':'';return`<span class="${cl}">${sv(SER(q,j))}</span>`}).join('');
+ $('drows').innerHTML=LS.map(([q,j],i)=>{const r=K[q].R[j],t=TX[q][r[3]];return`<tr class="${i<di?'done':i==di?'now':''}"><td>${SER(q,j)}</td><td>${r[1].slice(-1)=='m'?r[1].slice(0,-1)+' mo':r[1].slice(0,-1)+' yr'}</td><td>${K[q].ill}</td><td>${t[j%t.length]}</td></tr>`}).join('');
+ const desc=a=>a[0]=='o'?IL.o:IL[a[0]]+', '+MN(a[1]).toLowerCase();
+ const nm2=AN.filter((a,i)=>ok(a,first(LS[i]))).length,dP=S.da.length,nP=S.da.filter((a,i)=>ok(a,first(CK[i]))).length;
+ const vOK=sup?L(`${nm2} of 5 match: the counter’s figures stand${nm2==4?', and the one difference is corrected':''}.`,`৫টির মধ্যে ${d(nm2)}টি মিলেছে: গণনাকারীর হিসাব ঠিক থাকে${nm2==4?', আর একটি অমিল ঠিক করা হয়':''}।`):L(`${nm2} of 5 match: the week's figure stands${nm2==4?', and the one difference is corrected':''}. The card and the message can go out.`,`৫টির মধ্যে ${d(nm2)}টি মিলেছে: এই সপ্তাহের হিসাব ঠিক থাকে${nm2==4?', আর একটি অমিল ঠিক করা হয়':''}। কার্ড ও বার্তা পাঠানো যায়।`);
+ const vBad=sup?L(`Only ${nm2} of 5 match: wrong data found. The week’s figures are corrected, the flag opens again, and the supervisor writes it in the visit log.`,`৫টির মধ্যে মাত্র ${d(nm2)}টি মিলেছে: ভুল তথ্য পাওয়া গেছে। সপ্তাহের হিসাব ঠিক করা হয়, সংকেত আবার খোলে, আর সুপারভাইজার পরিদর্শন খাতায় লেখেন।`):L(`Only ${nm2} of 5 match. The nurse and the second person look at the rows that differ together, correct them, and the app works out the week again before the card goes out.`,`৫টির মধ্যে মাত্র ${d(nm2)}টি মিলেছে। নার্স ও দ্বিতীয় জন অমিল সারিগুলো একসঙ্গে দেখে ঠিক করেন, তারপর অ্যাপ সপ্তাহের হিসাব আবার করে; এরপর কার্ড যায়।`);
+ $('dres').innerHTML=di?`<table class="cmpT"><thead><tr><th>${L('No.','নম্বর')}</th><th>${L('Nurse','নার্স')}</th><th>${WHO}</th><th>${L('Result','ফল')}</th></tr></thead><tbody>`+AN.map((a,i)=>{const f=first(LS[i]),m=ok(a,f);return`<tr><td>${sv(SER(...LS[i]))}</td><td>${desc(f)}</td><td>${desc(a)}</td><td class="${m?'m':'x'}">${m?L('Match','মিলেছে'):L('Differs','মেলেনি')}</td></tr>`}).join('')+'</tbody></table>'+(di==5?`<p class="verd ${nm2>=4?'ok':'bad'}">${nm2>=4?vOK:vBad}</p>`:''):`<p class="mut">${sup?L('Answers appear here as the supervisor taps. Try a wrong answer to see what happens.','সুপারভাইজার চাপলে উত্তর এখানে দেখা যাবে। ইচ্ছা করে ভুল চেপে দেখুন কী হয়।'):L('Answers appear here as the second person taps. Try a wrong answer to see what happens.','দ্বিতীয় জন চাপলে উত্তর এখানে দেখা যাবে। ইচ্ছা করে ভুল চেপে দেখুন কী হয়।')}</p>`;
+ $('dphone').innerHTML=`<p class="who">${sup?L('Supervisor’s phone, at the visit','পরিদর্শনে সুপারভাইজারের ফোন'):L('Second person’s phone','দ্বিতীয় জনের ফোন')}</p>`+(di<5?`<h3>${L(`Serial ${SER(...cur)} (${di+1} of 5)`,`ক্রমিক নম্বর ${bd(SER(...cur))} (৫টির ${d(di+1)} নম্বর)`)}</h3><p class="sum">${L('Find this row in the register (yellow).','রেজিস্টারে এই সারিটি খুঁজুন (হলুদ)।')}</p><p class="stepq">${L('1. What is the illness?','১. অসুখ কী?')}</p><div class="keys">${['c','d','o'].map(x=>`<button data-di="${x}" class="${S.dil==x?'sel':''}">${IL[x]}</button>`).join('')}</div>`+(S.dil?`<p class="stepq">${L('2. What medicine was given?','২. কী ওষুধ দেওয়া হয়েছে?')}</p><div class="keys">${KEY.filter(z=>z[0]!='b').map(z=>`<button data-dm="${z[0]}">${L(z[1],z[2])}</button>`).join('')}</div>`:'')+`<div class="ph2"><button data-dx="undo"${di||S.dil?'':' disabled'}>${L('Undo','ফিরে যান')}</button><button data-dx="all">${L('Fill in the rest correctly','বাকিটা ঠিকভাবে পূরণ করুন')}</button></div>`:`<h3>${sup?L('Recount done','পুনর্গণনা শেষ'):L('Double check done','দ্বিতীয় যাচাই শেষ')}</h3><div class="res" style="color:${nm2>=4?'var(--g)':'var(--red)'}">${d(nm2)}/${d(5)}</div><p class="sum">${L('children match','জন শিশুর উত্তর মিলেছে')}</p><div class="ph2"><button data-dx="zero">${L('Check again','আবার যাচাই করুন')}</button></div>`);
+ const AC={c:'a',d:'m'},cnt=(q,f)=>{const a=A[q];return K[q].R.slice(0,a.done?K[q].R.length:0).filter(r=>f(r[3])).length};
+ const both=A.c.done&&A.d.done,abx=both?cnt('c',isX)+cnt('d',isX):17,acc=both?cnt('c',c=>c=='a')+cnt('d',c=>c=='m'):7,nw=both?cnt('c',c=>c=='w')+cnt('d',c=>c=='w'):3,ex=both?'':L(' (example)',' (উদাহরণ)');
+ const T4=[[L('Pneumonia treated with amoxicillin','নিউমোনিয়ায় অ্যামোক্সিসিলিন'),L('9 of 10','১০ জনে ৯ জন'),L('This week, from the 10 children with pneumonia','এই সপ্তাহ, নিউমোনিয়ার ১০ জন থেকে')],[L('Pneumonia share','নিউমোনিয়ার অংশ'),'18%',L('November, monthly DHIS2 form (October 17%)','নভেম্বর, মাসিক ডিএইচআইএস২ ফরম (অক্টোবর ১৭%)')],[L('Access share','অ্যাকসেস অংশ'),L(`${acc} of ${abx}`,`${d(abx)}টির ${d(acc)}টি`),L('Antibiotics given that were amoxicillin or metronidazole','দেওয়া অ্যান্টিবায়োটিকের মধ্যে অ্যামোক্সিসিলিন বা মেট্রোনিডাজল')+ex],[L('Treatment not written','চিকিৎসা লেখা নেই'),L(`${nw} of 50`,`৫০ জনে ${d(nw)} জন`),L('From the Saturday count','শনিবারের গোনা থেকে')+ex],[L('Double-check agreement','দ্বিতীয় যাচাইয়ে মিল'),dP==5?L(`${nP} of 5`,`৫টির ${d(nP)}টি`):'–',dP==5?L('This week','এই সপ্তাহ'):L('Finish the double check above','ওপরের দ্বিতীয় যাচাই শেষ করুন')]];
+ $('spg').innerHTML=T4.map(q=>`<div><i>${q[0]}</i><b>${q[1]}</b><span>${q[2]}</span></div>`).join('');}
+ {const p=5/30,nn=S.n,a=p*(1-p),b=a/nn,se=Math.sqrt(b),m=1.96*se,r=p+m,lo=Math.max(0,p-m),f=(x,k)=>d(x.toFixed(k));
+ $('nb').innerHTML=[10,15,18,20,30].map(v=>`<button data-n="${v}" aria-pressed="${v==nn}">${L(v+' children',d(v)+' জন শিশু')}</button>`).join('');
+ const SR=[[L('p × (1 − p)','p × (1 − p)'),`${f(p,3)} × ${f(1-p,3)}`,f(a,3)],[L('Divide by n','n দিয়ে ভাগ'),`${f(a,3)} ÷ ${d(nn)}`,f(b,4)],[L('Square root (standard error)','বর্গমূল (স্ট্যান্ডার্ড এরর)'),`√${f(b,4)}`,f(se,3)],[L('Multiply by 1.96','১.৯৬ দিয়ে গুণ'),`${f(se,3)} × ${d('1.96')}`,f(m,3)],[L('Add the average','গড় যোগ'),`${f(p,3)} + ${f(m,3)}`,`${f(r,3)} = ${d(Math.round(100*r))}%`]];
+ $('stp').innerHTML=`<thead><tr><th>${L('Step','ধাপ')}</th><th>${L('Calculation','হিসাব')}</th><th>${L('Result','ফল')}</th></tr></thead><tbody>`+SR.map((q,i)=>`<tr><td>${d(i+1)}. ${q[0]}</td><td>${q[1]}</td><td>${q[2]}</td></tr>`).join('')+'</tbody>';
+ $('stpP').textContent=L(`With ${nn} children the 95% confidence interval around the 17% average runs from ${Math.round(100*lo)}% to ${Math.round(100*r)}%. Only the top end is used: the red line is ${Math.round(100*r)}%.`+(nn==18?' UHC H counted 18 children this week, so this is its red line.':''),`${d(nn)} জন শিশুতে ১৭% গড়ের চারপাশের ৯৫% কনফিডেন্স ইন্টারভাল ${d(Math.round(100*lo))}% থেকে ${d(Math.round(100*r))}%। শুধু ঊর্ধ্বসীমা কাজে লাগে: লাল রেখা ${d(Math.round(100*r))}%।`+(nn==18?' এই সপ্তাহে UHC H-এ ১৮ জন গোনা হয়েছে, তাই এটাই তার লাল রেখা।':''));}
+ $('bub').innerHTML=`<p class="hd">${L('Antibiotic Watch · Saturday 19 Dec','অ্যান্টিবায়োটিক ওয়াচ · শনিবার, ১৯ ডিসেম্বর')}${ex?L(' · example',' · উদাহরণ'):''}</p><p><b>${L('UHC C, IMCI corner, week 12 to 17 Dec','UHC C, আইএমসিআই কর্নার, ১২–১৭ ডিসেম্বর')}</b></p><p>${line('c',mc)}</p>${stl(mc)}<p>${line('d',md)}</p>${stl(md)}<p><i>${L('IMCI advises no antibiotic for either illness.','আইএমসিআই অনুযায়ী এই দুই অসুখে অ্যান্টিবায়োটিক লাগে না।')}</i></p>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset,pa=S.ask;S.ask=0;
+ if(b.id=='en'||b.id=='bn'){S.l=b.id;S.ask=pa}
+ else if(z.dw){S.dw=z.dw;S.dil=''}
+ else if(z.di){const ky=S.dw=='s'?'sa':'da';if(z.di=='o'){S[ky]=[...S[ky],['o',null]];S.dil=''}else S.dil=z.di}
+ else if(z.dm){const ky=S.dw=='s'?'sa':'da';S[ky]=[...S[ky],[S.dil,z.dm]];S.dil=''}
+ else if(z.dx){const ky=S.dw=='s'?'sa':'da',LS=S.dw=='s'?SK:CK;if(z.dx=='undo'){if(S.dil)S.dil='';else S[ky]=S[ky].slice(0,-1)}else if(z.dx=='all'){S[ky]=LS.map(([q,j],i)=>S[ky][i]||[q,K[q].R[j][3]]);S.dil=''}else{S[ky]=[];S.dil=''}}
+ else if(z.t2){S.t=z.t2;S.m=0}
+ else if(z.k){if(z.k==K[S.t].R[S[S.t]][3]){if(isAny(S.t,S[S.t]))S.ask=SER(S.t,S[S.t]);S[S.t]++;S.m=0}else S.m=1}
+ else if(z.a){S.m=0;S[S.t]=z.a=='undo'?Math.max(0,S[S.t]-1):z.a=='all'?K[S.t].R.length:0}
+ else if(z.w)S.y=+z.w;else if(z.o)S.o=+z.o;else if(z.v)S.v=z.v;else if(z.n)S.n=+z.n;else if(z.vt)S.vt=z.vt;else if(z.vb)S.vb=z.vb;else if(z.vp)S.vp=+z.vp;else if(z.vr)S.vr=+z.vr;else if(z.vs){if(z.vs=='save'){const okS=(a,i)=>a[0]==SK[i][0]&&a[1]==K[SK[i][0]].R[SK[i][1]][3];S.log=[...S.log,{t:S.vt,d:S.vd,b:S.vb,p:S.vp,rc:S.sa.length==5?S.sa.filter(okS).length:null,r:S.vr,y:S.y}]}else S.log=[]}else return;
+ draw();
+ const fin=S[S.t]>=K[S.t].R.length,n=z.t2?'#t'+z.t2:z.k?(fin?'.go,[data-a]':`[data-k="${z.k}"]`):z.a?(fin?'.go,[data-a]':`[data-a="${z.a=='zero'?'all':z.a}"]`):z.w?`[data-w="${z.w}"]`:z.o?`[data-o="${z.o}"]`:z.v?`[data-v="${z.v}"]`:z.n?`[data-n="${z.n}"]`:z.vs?`[data-vs="${z.vs}"]`:z.vt?`[data-vt="${z.vt}"]`:z.vb?`[data-vb="${z.vb}"]`:z.vp?`[data-vp="${z.vp}"]`:z.vr?`[data-vr="${z.vr}"]`:z.dw?`[data-dw="${z.dw}"]`:z.di?(S.dil?'[data-dm]':'[data-di]'):z.dm||z.dx?((S.dw=='s'?S.sa:S.da).length<5?'[data-di]':'[data-dx]'):'';if(n)document.querySelector(n)?.focus({preventScroll:true})});
+document.addEventListener('change',e=>{if(e.target.id=='vdate'&&e.target.value){S.vd=e.target.value;draw()}});
+const H=window.claude?.hot,go=x=>{if(x&&typeof x.c=='number'&&typeof x.d=='number')S={...S,...x};draw()};H?.snapshot?.(()=>S);H?.ready?H.ready(go):go(H?.data);
+}
+</script>
+</body>
+</html>

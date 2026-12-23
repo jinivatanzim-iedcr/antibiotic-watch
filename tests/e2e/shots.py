@@ -1,0 +1,26 @@
+import asyncio, sys
+sys.path.insert(0, 'tests/e2e')
+from lib import Run, login
+async def main():
+    async with Run() as r:
+        ctx, pg = await r.page(390, 844)
+        await pg.goto('http://localhost:4173/'); await pg.evaluate('async () => { const a = await window.__awApi(); await a.reset() }')
+        await login(pg, 'counter.c@demo.aw', en=False)
+        await pg.click('.tile >> nth=0'); await pg.wait_for_selector('main .card')
+        await pg.click('main .card .btn.pri')
+        await pg.fill('main input >> nth=0', '1201'); await pg.fill('main input >> nth=1', '1640')
+        await pg.click('main .btn.pri'); await pg.screenshot(path='/tmp/m1_start.png')
+        await pg.click('main .btn.pri'); await pg.click('.choices button >> nth=0'); await pg.wait_for_timeout(300)
+        await pg.screenshot(path='/tmp/m2_medicine.png')
+        await pg.click('header.top button >> nth=1'); await pg.wait_for_selector('form.card')
+        await login(pg, 'provider.c@demo.aw', en=False)
+        await pg.click('.tile >> nth=0'); await pg.wait_for_selector('.a5')
+        await pg.screenshot(path='/tmp/m3_provider.png', full_page=True)
+        await pg.click('header.top button >> nth=1'); await pg.wait_for_selector('form.card')
+        await login(pg, 'uhfpo.c@demo.aw', en=False)
+        await pg.click('.tile >> nth=1'); await pg.wait_for_selector('.list li')
+        await pg.screenshot(path='/tmp/m4_inbox.png')
+        await pg.click('.tabs button >> nth=4'); await pg.wait_for_timeout(500)
+        await pg.screenshot(path='/tmp/m5_tasks.png', full_page=True)
+        print(r.errs[:3])
+asyncio.run(main())

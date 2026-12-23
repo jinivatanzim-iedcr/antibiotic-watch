@@ -1,0 +1,7 @@
+{
+  "appId": "bd.gov.iedcr.antibioticwatch",
+  "appName": "Antibiotic Watch",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}

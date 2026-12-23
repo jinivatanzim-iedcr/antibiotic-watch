@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antibiotic Watch CHCP</title>
+<meta name="claude:search" content="A phone app for a community health care provider (CHCP) showing their own clinic's monthly antibiotic use for children with cough or cold and diarrhoea, against the district average and the clinic's limit. It shows a six-month trend, IMCI advice, a downloadable feedback card and the alert messages the clinic received, in Bangla or English. Runs on synthetic demo data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a district health office's monthly review tool, plain and exact
+   IDEA the upazila monthly review sheet: green government band on top, ruled register rows, red marks for flags
+   PICTURE the funnel plot of every clinic against its limit curves, red-flagged clinics labelled
+   COLOUR white ground, bottle green band and links, flag red for red flags, amber for watch, grey for the rest
+   TYPE Hind Siliguri for both Bangla and English, 700 headings, 400 text
+   LAYOUT laptop: finding + figures across the top, funnel left, clinic list right; phone: title, funnel, list stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1613);--ink:light-dark(#13201a,#e5eee9);--mut:light-dark(#55655d,#a0b3a9);--line:light-dark(#dbe4df,#28372f);--pan:light-dark(#f3f7f5,#15221c);--g:light-dark(#0b5d45,#5cc9a0);--band:light-dark(#0b5d45,#0b3a2c);--red:light-dark(#c8242f,#ff7272);--amb:light-dark(#9a6400,#f2b544);--okc:light-dark(#8d9b94,#6e8379)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hind Siliguri",system-ui,"Nirmala UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.12;letter-spacing:-.01em;margin:0}h1{font-size:clamp(28px,4.2vw,44px);text-wrap:balance}h2{font-size:21px}h3{font-size:17px}p{margin:0}
+.band{padding-inline:max(4vw,16px);padding-block:clamp(20px,3vw,34px)}.panel{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:18px}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}.scroll{overflow-x:auto}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}button:hover{border-color:var(--g)}
+select,input,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 55%,transparent);outline-offset:2px}
+.mut{color:var(--mut)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.chip{display:inline-block;padding:1px 10px;border-radius:99px;font-size:14px;font-weight:600;white-space:nowrap}.c-red{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}.c-watch{background:color-mix(in srgb,var(--amb) 16%,transparent);color:var(--amb)}.c-ok{background:color-mix(in srgb,var(--g) 12%,transparent);color:var(--g)}.c-nr{background:color-mix(in srgb,var(--mut) 14%,transparent);color:var(--mut)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;font-weight:600;color:var(--mut)}td.r,th.r{text-align:right}tbody tr.go{cursor:pointer}tbody tr.go:hover{background:color-mix(in srgb,var(--g) 6%,transparent)}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:14px}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,q=c;while(q=q.previousElementSibling)i+=q.colSpan;const t=c.closest('table'),h=t&&t.tHead&&t.tHead.rows[0];c.dataset.l=h&&h.cells[i]?h.cells[i].textContent:''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body class="role-chcp">
+
+<header class="top">
+<style>
+.top{background:var(--band);color:#fff;padding:14px max(4vw,16px) 0}
+.top .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;justify-content:space-between}
+.brand b{font-size:23px;letter-spacing:-.01em}.brand span{display:block;font-size:15px;color:#cfe9df}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tools label{font-size:14px;color:#cfe9df}
+.tools select{background:#fff;color:#13201a;border:0;font-weight:600}
+.lang{display:flex;border:1px solid #ffffff70;border-radius:8px;overflow:hidden}
+.lang button{flex:none;border:0;border-radius:0;background:transparent;color:#fff;min-width:78px}
+.lang button[aria-pressed=true]{background:#fff;color:#0b5d45;font-weight:700}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
+nav.tabs a{flex:none;display:flex;align-items:center;color:#e2f3ec;text-decoration:none;padding:8px 14px;border-radius:8px 8px 0 0;white-space:nowrap;font-weight:500;min-height:44px}
+nav.tabs a:hover{background:#ffffff1a}
+nav.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:700}
+.demo{padding:8px max(4vw,16px);font-size:14px;color:var(--mut);border-bottom:1px solid var(--line)}
+.demo b{color:var(--ink);font-weight:600}
+</style>
+<div class="row">
+ <div class="brand"><b data-t="app">PHC Antibiotic Watch</b><span data-t="tag_chcp">CHCP app · your clinic's antibiotic use, every month</span></div>
+ <div class="tools">
+  <label for="month" data-t="month">Reporting month</label><select id="month"></select>
+  <div class="lang" role="group" aria-label="Language"><button id="l-en" aria-pressed="true">English</button><button id="l-bn" aria-pressed="false">বাংলা</button></div>
+ </div>
+</div>
+<nav class="tabs" aria-label="Sections">
+ <a href="#clinic" data-v="clinic" data-t="tMyClinic">My clinic</a>
+ <a href="#inbox" data-v="inbox" data-t="tInbox">Messages</a>
+</nav>
+</header>
+<p class="demo" id="demo"><b>Demo data:</b> all clinics and numbers are made up (synthetic), not real DHIS2 data.</p>
+
+<main>
+<section id="v-dashboard" class="view band">
+<style>
+.dhead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px 32px;align-items:end}
+.dhead p{color:var(--mut);margin-top:8px;max-width:62ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:none;border:0;border-radius:0;background:transparent}
+.seg button[aria-pressed=true]{background:var(--g);color:var(--bg);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:0;margin:22px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.kpi{padding:12px 14px 12px 0}
+.kpi+.kpi{padding-left:14px;border-left:1px solid var(--line)}
+.kpi span{display:block;font-size:14px;color:var(--mut)}
+.kpi b{display:block;font-size:clamp(28px,3.4vw,38px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi small{font-size:14px;color:var(--mut)}
+.k-red b{color:var(--red)}.k-watch b{color:var(--amb)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+.grid2+.grid2{margin-top:18px}
+.ph{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend em{display:inline-block;width:22px;border-top:2px solid var(--mut);margin-right:6px;vertical-align:4px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 10px;border-radius:6px;white-space:nowrap;display:none;z-index:2}
+#trend{min-height:250px}
+.qrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0}
+.qbar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.qbar i{display:block;height:100%;background:var(--g)}
+.qlist{margin:12px 0 0;padding:0;list-style:none}.qlist li{padding:7px 0;border-top:1px solid var(--line)}
+.dl{margin-top:12px}
+@media(max-width:900px){.dhead,.grid2{grid-template-columns:minmax(0,1fr)}.ctrl{justify-content:flex-start}}
+@media(max-width:600px){.fig{min-height:300px}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi,.kpi+.kpi{padding:10px 8px 10px 0;border-left:0;border-top:1px solid var(--line)}.kpi:nth-child(-n+2){border-top:0}}
+</style>
+<div class="dhead">
+ <div><h1 id="d-title">November 2026: red-flag review</h1><p id="d-sub"></p></div>
+ <div class="ctrl">
+  <div class="seg" role="group" aria-label="Indicator"><button id="i-cc" aria-pressed="true" data-t="ccShort">Cough/cold</button><button id="i-dia" aria-pressed="false" data-t="diaShort">Diarrhoea</button></div>
+  <label class="sr" for="upz">Upazila</label><select id="upz"></select>
+ </div>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="grid2">
+ <div class="panel">
+  <div class="ph"><h2 id="f-title">Every clinic against its limit</h2></div>
+  <p class="mut" data-t="fNote">Small clinics get wider limits. A clinic is red-flagged after two months in a row above the 99.8% line.</p>
+  <div class="fig" id="funnel"><svg role="img" aria-label="Funnel plot"></svg><div class="tip" id="ftip"></div></div>
+  <div class="legend" id="flegend"></div>
+ </div>
+ <div class="panel">
+  <div class="ph"><h2 data-t="tTitle">Clinics to act on</h2></div>
+  <div class="scroll"><table id="flags"></table></div>
+  <button class="dl" id="dl-month" hidden data-t="csvBtn">Download this month (CSV)</button>
+ </div>
+</div>
+<div class="grid2">
+ <div class="panel">
+  <h2 id="tr-title">District average, last 18 months</h2>
+  <p class="mut" id="tr-sub"></p>
+  <div class="fig" id="trend"><svg role="img" aria-label="Trend chart"></svg></div>
+ </div>
+ <div class="panel">
+  <h2 data-t="dqTitle">Data and stock checks</h2>
+  <p class="mut" data-t="dqComp">Reports received, by upazila</p>
+  <div id="dq"></div>
+ </div>
+</div>
+</section>
+
+<section id="v-clinic" class="view band" hidden>
+<style>
+.cwrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start}
+.phone{border:1px solid var(--line);border-radius:22px;padding:18px;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.phone>label{font-size:14px;color:var(--mut)}
+.phone select{width:100%;margin:4px 0 14px;font-weight:600}
+.ind{border-top:2px solid var(--ink);padding:12px 0 16px}
+.ih{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.big{font-size:clamp(44px,9vw,60px);font-weight:700;line-height:1;margin:10px 0 6px;font-variant-numeric:tabular-nums}
+.ind p+p{margin-top:2px}
+.bars{margin-top:12px}
+.br{display:grid;grid-template-columns:5.2em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;padding:2px 0}
+.trk{position:relative;height:12px;background:var(--line);border-radius:6px}
+.trk i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.trk b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.tips h3{margin:14px 0 6px}.tips ul{margin:0;padding-left:20px}.tips li{margin:4px 0}
+.sup{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.cardcol h2{margin-bottom:6px}
+#card{display:block;width:100%;max-width:520px;height:auto;border-radius:14px;box-shadow:0 2px 14px #0002;margin:12px 0;background:#fff}
+@media(max-width:820px){.cwrap{grid-template-columns:minmax(0,1fr)}}
+.role-chcp .cwrap{grid-template-columns:minmax(0,1fr);max-width:560px;margin-inline:auto}
+.role-chcp .phone{border:0;padding:0;box-shadow:none}
+#pick-note{font-size:14px;margin:-8px 0 12px}
+</style>
+<div class="cwrap">
+ <div class="phone" id="phone">
+  <label for="pick" data-t="cPick">Clinic</label>
+  <select id="pick"></select>
+  <p class="mut" id="pick-note" hidden data-t="yourClinicNote">In the real app, your DHIS2 login picks your clinic.</p>
+  <div id="cbody"></div>
+ </div>
+ <div class="cardcol">
+  <h2 data-t="cardTitle">Feedback card</h2>
+  <p class="mut" data-t="cardNote">The card follows the language switch. CHCPs would get it in Bangla.</p>
+  <canvas id="card" width="1200" height="1760" role="img" aria-label="Feedback card"></canvas>
+  <button id="dl-card" hidden data-t="cardBtn">Download card (PNG)</button>
+  <p class="mut" id="dl-msg" aria-live="polite"></p>
+ </div>
+</div>
+</section>
+
+<section id="v-actions" class="view band" hidden>
+<style>
+.ahead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:end}
+.ahead p{color:var(--mut);max-width:70ch;margin-top:8px}
+.tally{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.tally span{border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:15px}
+.tally b{font-size:20px;margin-right:6px;font-variant-numeric:tabular-nums}
+.form{margin:18px 0;max-width:760px}
+.form .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;margin:12px 0}
+.form label{display:block;font-size:14px;color:var(--mut)}
+.form select,.form input,.form textarea{width:100%}
+.form textarea{min-height:80px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.pri{background:var(--g);color:var(--bg);border-color:var(--g);font-weight:600}
+.note{max-width:34ch}
+.od{color:var(--red);font-weight:600;font-size:14px}
+</style>
+<div class="ahead">
+ <div><h1 data-t="aTitle">Red-flag cases and follow-up</h1><p data-t="aNote">Each red flag becomes a case. The supervisor records what was done, and the next month's data shows whether the rate came down.</p></div>
+ <button id="reset" data-t="reset">Reset demo actions</button>
+</div>
+<div class="tally" id="tally"></div>
+<div class="panel form" id="form" hidden></div>
+<div class="scroll"><table class="stack" id="cases"></table></div>
+<p class="mut" id="savenote" style="margin-top:12px;font-size:14px" data-t="saveNote">Saved in this browser only. In the real system this would go into DHIS2.</p>
+</section>
+
+<section id="v-sms" class="view band" hidden>
+<style>
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-top:12px}
+.lvl{margin-top:26px}
+.lvl h2{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.lvl h2 small{font-size:15px;font-weight:400;color:var(--mut)}
+.msg{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--pan);display:flex;flex-direction:column;gap:8px}
+.msg .to{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.bubble{background:var(--bg);border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:10px 12px;line-height:1.5}
+.tr{font-size:14px;color:var(--mut)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.meta button{min-height:36px;padding:0 12px;font-size:14px}
+</style>
+<h1 id="s-title">Alerts for November 2026</h1>
+<p class="mut" style="margin-top:8px;max-width:72ch" data-t="sNote">Simulated outbox: nothing is sent. Phone numbers would come from DHIS2 user profiles.</p>
+<div id="sms"></div>
+</section>
+
+<section id="v-about" class="view band" hidden>
+<style>
+.loop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:0;margin:22px 0 8px;counter-reset:s}
+.loop li{list-style:none;position:relative;padding:14px 22px 14px 14px;border-top:4px solid var(--g);background:var(--pan)}
+.loop li:nth-child(4){border-top-color:var(--red)}
+.loop li b{display:block;font-size:17px;margin-bottom:4px}
+.loop li span{font-size:15px;color:var(--mut)}
+.loop li::after{content:"→";position:absolute;right:6px;top:12px;color:var(--mut)}
+.loop li:last-child::after{content:"↺"}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:22px}
+.cols ul{margin:8px 0 0;padding-left:20px}.cols li{margin:5px 0}
+pre{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px}
+#csvin{width:100%;min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+details summary{cursor:pointer;font-weight:700;font-size:19px;min-height:44px;display:flex;align-items:center}
+#csvmsg{margin-top:8px}
+</style>
+<h1 data-t="abTitle">How it works</h1>
+<p class="mut" style="margin-top:8px;max-width:72ch" data-t="abIntro">A closed loop: the same DHIS2 data that raises a red flag shows, a month later, whether the follow-up worked.</p>
+<ol class="loop" id="loop"></ol>
+<div class="cols">
+ <div class="panel"><h2 data-t="rTitle">Red-flag rules</h2><ul id="rules"></ul></div>
+ <div class="panel"><h2 data-t="oTitle">To confirm with DGHS before real use</h2><ul id="open"></ul></div>
+</div>
+
+</section>
+
+<section id="v-import" class="view band" hidden>
+<h1 data-t="ownTitle">Try it with your own data</h1>
+<div class="panel" style="margin-top:16px;max-width:900px" id="own">
+ <p data-t="ownNote">Paste a CSV with one row per clinic per month, or choose a file. Everything stays in your browser.</p>
+ <pre id="tpl">facility,upazila,month,cc_cases,cc_abx,dia_cases,dia_abx,reported,abx_stockout,orszinc_stockout
+CC-A01,A,2026-10,28,9,14,3,1,0,0
+CC-A01,A,2026-11,31,10,12,2,1,0,0
+CC-A02,A,2026-11,24,17,10,6,1,0,0</pre>
+ <div class="btns"><button id="cp-demo" data-t="cpDemo">Copy the demo data as CSV</button><input type="file" id="csvfile" accept=".csv,text/csv" aria-label="CSV file"></div>
+ <label class="sr" for="csvin">CSV</label><textarea id="csvin" placeholder="facility,upazila,month,cc_cases,cc_abx,dia_cases,dia_abx,..." style="margin-top:12px"></textarea>
+ <div class="btns" style="margin-top:10px"><button class="pri" id="csvrun" data-t="csvRun">Run the engine on this data</button><button id="csvback" data-t="csvBack">Back to demo data</button></div>
+ <p id="csvmsg" aria-live="polite"></p>
+</div>
+</section>
+
+<section id="v-inbox" class="view band" hidden>
+<style>.inbox{max-width:560px;margin-inline:auto}.inbox .msg{margin-top:14px}</style>
+<div class="inbox"><h1 data-t="inTitle">Messages</h1><p class="mut" style="margin-top:8px" data-t="inNote">Alerts sent to your phone when your clinic is red-flagged. Your supervisor gets a copy.</p><div id="inbox"></div></div>
+</section>
+
+<section id="v-upazilas" class="view band" hidden>
+<h1 id="u-title">Upazilas</h1>
+<p class="mut" style="margin-top:8px" data-t="uNote">Click an upazila to open its dashboard.</p>
+<div class="scroll" style="margin-top:18px"><table class="stack" id="utab"></table></div>
+</section>
+
+<section id="v-grid" class="view band" hidden>
+<style>
+.gctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.gkey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin:8px 0}
+.gk{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:6px;font-weight:700;font-size:14px;vertical-align:middle}
+.g-ok{color:var(--g);background:color-mix(in srgb,var(--g) 10%,transparent)}
+.g-bad{color:#fff;background:var(--red)}
+.g-so{color:var(--amb);background:color-mix(in srgb,var(--amb) 18%,transparent)}
+#gtab th.c,#gtab td.c{text-align:center;padding:5px 2px}
+#gtab .cell{display:inline-flex;gap:2px}
+</style>
+<h1 id="g-title">Data checks</h1>
+<div class="gctl"><label class="sr" for="gupz">Upazila</label><select id="gupz"></select><button id="gonly">Show all clinics</button><button id="dl-grid" hidden data-t="csvBtn">Download this month (CSV)</button></div>
+<div class="grid2">
+ <div class="panel"><h2 data-t="gGrid">Reporting history, last 6 months</h2><div class="gkey" id="gkey"></div><p class="mut" id="gcount"></p><div class="scroll"><table id="gtab"></table></div></div>
+ <div class="panel"><h2 data-t="dqTitle">Data and stock checks</h2><p class="mut" data-t="dqComp">Reports received, by upazila</p><div id="gdq"></div></div>
+</div>
+</section>
+</main>
+<footer class="band apps"><style>.apps{border-top:1px solid var(--line);font-size:15px;padding-block:20px}.apps a{color:var(--g);font-weight:600;margin-right:20px;display:inline-flex;align-items:center;min-height:44px}</style><span data-t="oApps">Other apps in this demo</span>: <a href="https://claude.ai/artifact/3aKbe8ULviUBCDvRtT74zd" data-t="aSup">Supervisor app</a> <a href="https://claude.ai/artifact/8u3pNN3XYGp6PJkE4NrkRg" data-t="aDist">District app</a> <a href="https://claude.ai/artifact/9yen6ottGBeg1eoFfjNMEg" data-t="aMis">Data/MIS app</a></footer>
+
+
+<script>
+// PHC Antibiotic Watch: demo data generator and red-flag engine (no DOM).
+const AW = (() => {
+  const MIN_N = 5, Z95 = 1.96, Z998 = 3.09;
+  const IND = ['cc', 'dia'];
+
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function normal(r) { let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+  function poisson(r, mu) {
+    if (mu > 40) return Math.max(0, Math.round(mu + Math.sqrt(mu) * normal(r)));
+    const L = Math.exp(-mu); let k = 0, p = 1;
+    do { k++; p *= r(); } while (p > L);
+    return k - 1;
+  }
+  function binom(r, n, p) { let k = 0; for (let i = 0; i < n; i++) if (r() < p) k++; return k; }
+  const logit = p => Math.log(p / (1 - p)), expit = x => 1 / (1 + Math.exp(-x));
+
+  function monthList(startY, startM, count) {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const m0 = startM - 1 + i, y = startY + Math.floor(m0 / 12), m = m0 % 12 + 1;
+      out.push(y + '-' + String(m).padStart(2, '0'));
+    }
+    return out;
+  }
+
+  // Build a dataset object from facility list + rows.
+  function dataset(facilities, rows, source) {
+    const months = [...new Set(rows.map(r => r.month))].sort();
+    const idx = new Map();
+    for (const r of rows) idx.set(r.fac + '|' + r.month, r);
+    return { source, months, facilities, get: (code, mi) => idx.get(code + '|' + months[mi]) || null };
+  }
+
+  function makeDemo() {
+    const r = rng(20261108);
+    const months = monthList(2025, 6, 18); // Jun 2025 .. Nov 2026
+    const ups = [['A', 15], ['B', 14], ['C', 16], ['D', 13], ['E', 15], ['F', 14]];
+    const seasCC = [1.35, 1.3, 1.1, 1.0, 0.95, 0.85, 0.85, 0.85, 0.95, 1.05, 1.2, 1.35];
+    const seasDia = [0.75, 0.8, 0.95, 1.2, 1.3, 1.3, 1.3, 1.25, 1.1, 1.0, 0.85, 0.75];
+    const facilities = [];
+    for (const [u, n] of ups) for (let i = 1; i <= n; i++) {
+      facilities.push({
+        code: 'CC-' + u + String(i).padStart(2, '0'), up: u,
+        ccMu: 14 + r() * 26, diaMu: 7 + r() * 13,
+        ccEff: normal(r) * 0.33, diaEff: normal(r) * 0.33,
+        repP: r() < 0.06 ? 0.9 : 0.99
+      });
+    }
+    const rows = [];
+    for (const f of facilities) for (const month of months) {
+      const cal = +month.slice(5) - 1;
+      const reported = r() < f.repP, abxSO = r() < 0.01, orsSO = r() < 0.015;
+      const ccN = poisson(r, f.ccMu * seasCC[cal]), diaN = poisson(r, f.diaMu * seasDia[cal]);
+      let pcc = expit(logit(0.32) + f.ccEff + normal(r) * 0.08);
+      let pdia = expit(logit(0.22) + f.diaEff + normal(r) * 0.08);
+      if (abxSO) { pcc *= 0.15; pdia *= 0.15; }
+      if (orsSO) pdia = Math.min(0.9, pdia * 2.2);
+      const row = { fac: f.code, up: f.up, month, reported, abxSO, orsSO, ccN, ccAbx: binom(r, ccN, pcc), diaN, diaAbx: binom(r, diaN, pdia) };
+      if (reported) rows.push(row);
+    }
+    // Planted test cases (fixed numbers so the demo always shows them).
+    const byKey = new Map(rows.map(x => [x.fac + '|' + x.month, x]));
+    const fac = code => facilities.find(f => f.code === code);
+    function set(code, month, patch) {
+      let row = byKey.get(code + '|' + month);
+      if (!row) { row = { fac: code, up: fac(code).up, month, reported: true, abxSO: false, orsSO: false, ccN: 25, ccAbx: 8, diaN: 12, diaAbx: 3 }; rows.push(row); byKey.set(code + '|' + month, row); }
+      Object.assign(row, { reported: true, abxSO: false, orsSO: false }, patch);
+    }
+    function drop(code, month) { const i = rows.findIndex(x => x.fac === code && x.month === month); if (i >= 0) rows.splice(i, 1); byKey.delete(code + '|' + month); }
+    // New red flag, cough/cold
+    set('CC-C07', '2026-08', { ccN: 24, ccAbx: 8 }); set('CC-C07', '2026-09', { ccN: 25, ccAbx: 9 });
+    set('CC-C07', '2026-10', { ccN: 26, ccAbx: 20 }); set('CC-C07', '2026-11', { ccN: 28, ccAbx: 22 });
+    // Red flag since October, visit planned but not done
+    set('CC-C12', '2026-08', { ccN: 25, ccAbx: 9 });
+    set('CC-C12', '2026-09', { ccN: 24, ccAbx: 18 }); set('CC-C12', '2026-10', { ccN: 27, ccAbx: 21 }); set('CC-C12', '2026-11', { ccN: 31, ccAbx: 24 });
+    // Diarrhoea red flag
+    set('CC-E04', '2026-09', { diaN: 15, diaAbx: 3 });
+    set('CC-E04', '2026-10', { diaN: 16, diaAbx: 13 }); set('CC-E04', '2026-11', { diaN: 14, diaAbx: 12 });
+    // One-month spike: watch only
+    set('CC-A03', '2026-10', { ccN: 30, ccAbx: 9 }); set('CC-A03', '2026-11', { ccN: 32, ccAbx: 25 });
+    // Flagged in June-July, visited in August, came back down
+    set('CC-B09', '2026-05', { ccN: 26, ccAbx: 9 });
+    set('CC-B09', '2026-06', { ccN: 29, ccAbx: 22 }); set('CC-B09', '2026-07', { ccN: 31, ccAbx: 24 });
+    set('CC-B09', '2026-08', { ccN: 26, ccAbx: 13 }); set('CC-B09', '2026-09', { ccN: 25, ccAbx: 10 });
+    set('CC-B09', '2026-10', { ccN: 28, ccAbx: 9 }); set('CC-B09', '2026-11', { ccN: 33, ccAbx: 10 });
+    // Flagged in Aug-Sep, visited in September, still above
+    set('CC-F05', '2026-07', { ccN: 24, ccAbx: 8 });
+    set('CC-F05', '2026-08', { ccN: 26, ccAbx: 20 }); set('CC-F05', '2026-09', { ccN: 27, ccAbx: 21 });
+    set('CC-F05', '2026-10', { ccN: 29, ccAbx: 22 }); set('CC-F05', '2026-11', { ccN: 30, ccAbx: 24 });
+    // Antibiotic stock-out: low rate, not rated
+    set('CC-D02', '2026-11', { abxSO: true, ccN: 30, ccAbx: 2, diaN: 15, diaAbx: 0 });
+    // ORS/zinc stock-out: diarrhoea not rated
+    set('CC-E10', '2026-11', { orsSO: true, diaN: 18, diaAbx: 13, ccN: 27, ccAbx: 8 });
+    // Missing reports two months running
+    drop('CC-A11', '2026-10'); drop('CC-A11', '2026-11');
+    // Data error: more antibiotics than children
+    set('CC-F09', '2026-11', { ccN: 22, ccAbx: 31 });
+    // Too few children to rate
+    set('CC-B04', '2026-11', { diaN: 3, diaAbx: 1 });
+    const facs = facilities.map(f => ({ code: f.code, up: f.up }));
+    rows.sort((a, b) => a.fac < b.fac ? -1 : a.fac > b.fac ? 1 : a.month < b.month ? -1 : 1);
+    return dataset(facs, rows, 'demo');
+  }
+
+  function quantile(sorted, q) {
+    const pos = (sorted.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+  }
+
+  // Rate one indicator in one month for every facility.
+  function evaluate(ds, mi, ind) {
+    const nK = ind + 'N', xK = ind + 'Abx';
+    const rows = ds.facilities.map(f => {
+      const d = ds.get(f.code, mi);
+      const o = { code: f.code, up: f.up, n: null, x: null, p: null };
+      if (!d) { o.status = 'missing'; return o; }
+      o.n = d[nK]; o.x = d[xK];
+      const ok = Number.isInteger(o.n) && Number.isInteger(o.x) && o.n >= 0 && o.x >= 0 && o.x <= o.n;
+      if (!ok) { o.status = 'error'; return o; }
+      o.p = o.n > 0 ? o.x / o.n : null;
+      if (d.abxSO) o.status = 'stockout';
+      else if (ind === 'dia' && d.orsSO) o.status = 'orsso';
+      else if (o.n < MIN_N) o.status = 'few';
+      else o.status = 'rated';
+      return o;
+    });
+    const el = rows.filter(o => o.status === 'rated');
+    const N = el.length, sx = el.reduce((s, o) => s + o.x, 0), sn = el.reduce((s, o) => s + o.n, 0);
+    const theta = sn ? sx / sn : 0;
+    let tau2 = 0, phi = 1;
+    const v = n => theta * (1 - theta) / n;
+    if (N >= 5 && theta > 0 && theta < 1) {
+      const z = el.map(o => (o.p - theta) / Math.sqrt(v(o.n)));
+      const s = [...z].sort((a, b) => a - b), q10 = quantile(s, 0.1), q90 = quantile(s, 0.9);
+      phi = z.reduce((acc, zi) => acc + Math.min(q90, Math.max(q10, zi)) ** 2, 0) / N;
+      if (N * phi > N - 1) {
+        const w = el.map(o => 1 / v(o.n)), sw = w.reduce((a, b) => a + b, 0), sw2 = w.reduce((a, b) => a + b * b, 0);
+        tau2 = (N * phi - (N - 1)) / (sw - sw2 / sw);
+      }
+    }
+    const lim = (n, z) => Math.min(1, Math.max(0, theta + z * Math.sqrt(v(n) + tau2)));
+    for (const o of el) {
+      o.hi95 = lim(o.n, Z95); o.hi99 = lim(o.n, Z998); o.lo99 = lim(o.n, -Z998);
+      o.status = o.p > o.hi99 ? 'above99' : o.p > o.hi95 ? 'above95' : 'ok';
+    }
+    return { mi, ind, theta, tau2, phi, N, sx, sn, rows, lim };
+  }
+
+  // Engine over the whole dataset: evaluations, levels, red-flag cases.
+  function run(ds) {
+    const M = ds.months.length;
+    const ev = { cc: [], dia: [] };
+    for (const ind of IND) for (let mi = 0; mi < M; mi++) ev[ind].push(evaluate(ds, mi, ind));
+    const row = (ind, mi, code) => ev[ind][mi].rows.find(o => o.code === code);
+    const above = (ind, mi, code) => mi >= 0 && row(ind, mi, code).status === 'above99';
+    function level(ind, mi, code) {
+      const o = row(ind, mi, code);
+      if (o.status === 'above99') return above(ind, mi - 1, code) ? 'red' : 'watch';
+      if (o.status === 'above95') return 'watch';
+      if (o.status === 'ok') return 'ok';
+      return 'nr';
+    }
+    function runLength(ind, mi, code) { let k = 0; while (mi - k >= 0 && above(ind, mi - k, code)) k++; return k; }
+    // Red-flag cases = runs of 2+ consecutive months above the 99.8% limit.
+    function cases(upto) {
+      const out = [];
+      for (const ind of IND) for (const f of ds.facilities) {
+        let start = -1;
+        for (let mi = 0; mi <= upto + 1; mi++) {
+          const a = mi <= upto && above(ind, mi, f.code);
+          if (a && start < 0) start = mi;
+          if (!a && start >= 0) {
+            const len = mi - start;
+            if (len >= 2) out.push({ id: f.code + '|' + ind + '|' + ds.months[start], code: f.code, up: f.up, ind, start, flagged: start + 1, end: mi - 1, ongoing: mi - 1 === upto, len });
+            start = -1;
+          }
+        }
+      }
+      return out.sort((a, b) => b.end - a.end || b.flagged - a.flagged || (a.code < b.code ? -1 : 1));
+    }
+    function quality(mi) {
+      const issues = [];
+      for (const f of ds.facilities) {
+        const d = ds.get(f.code, mi);
+        if (!d) { let k = 0; while (mi - k >= 0 && !ds.get(f.code, mi - k)) k++; issues.push({ code: f.code, up: f.up, type: 'missing', k }); continue; }
+        for (const ind of IND) if (row(ind, mi, f.code).status === 'error') issues.push({ code: f.code, up: f.up, type: 'error', ind, n: d[ind + 'N'], x: d[ind + 'Abx'] });
+        if (d.abxSO) issues.push({ code: f.code, up: f.up, type: 'abxso' });
+        if (d.orsSO) issues.push({ code: f.code, up: f.up, type: 'orsso' });
+      }
+      const ups = [...new Set(ds.facilities.map(f => f.up))];
+      const comp = ups.map(u => {
+        const fs = ds.facilities.filter(f => f.up === u);
+        return { up: u, expected: fs.length, got: fs.filter(f => ds.get(f.code, mi)).length };
+      });
+      return { issues, comp };
+    }
+    return { ds, ev, row, level, runLength, cases, quality, M };
+  }
+
+  function segments(text) {
+    const gsm = /^[A-Za-z0-9 @£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ!"#¤%&'()*+,\-./:;<=>?¡ÄÖÑÜ§¿äöñüà]*$/.test(text);
+    const len = text.length;
+    if (gsm) return { enc: 'GSM-7', len, seg: len <= 160 ? 1 : Math.ceil(len / 153) };
+    return { enc: 'UCS-2', len, seg: len <= 70 ? 1 : Math.ceil(len / 67) };
+  }
+
+  // Parse a CSV in the app's import format into a dataset.
+  function fromCSV(text) {
+    const lines = text.replace(/\r/g, '').split('\n').map(l => l.trim()).filter(Boolean);
+    if (lines.length < 2) throw new Error('need a header row and at least one data row');
+    const head = lines[0].split(',').map(h => h.trim().toLowerCase());
+    const need = ['facility', 'upazila', 'month', 'cc_cases', 'cc_abx', 'dia_cases', 'dia_abx'];
+    const miss = need.filter(h => !head.includes(h));
+    if (miss.length) throw new Error('missing columns: ' + miss.join(', '));
+    const col = h => head.indexOf(h);
+    const facMap = new Map(), rows = [];
+    const int = s => (s === undefined || s.trim() === '') ? NaN : Number(s);
+    const flag = s => s !== undefined && /^(1|y|yes|true)$/i.test(s.trim());
+    lines.slice(1).forEach((l, i) => {
+      const c = l.split(',');
+      const fac = (c[col('facility')] || '').trim(), up = (c[col('upazila')] || '').trim(), month = (c[col('month')] || '').trim();
+      if (!fac || !/^\d{4}-\d{2}$/.test(month)) throw new Error('row ' + (i + 2) + ': facility and month (YYYY-MM) are required');
+      if (col('reported') >= 0 && !flag(c[col('reported')]) && (c[col('reported')] || '').trim() !== '') return;
+      if (!facMap.has(fac)) facMap.set(fac, up || '?');
+      rows.push({ fac, up: up || '?', month, reported: true,
+        abxSO: col('abx_stockout') >= 0 && flag(c[col('abx_stockout')]),
+        orsSO: col('orszinc_stockout') >= 0 && flag(c[col('orszinc_stockout')]),
+        ccN: int(c[col('cc_cases')]), ccAbx: int(c[col('cc_abx')]), diaN: int(c[col('dia_cases')]), diaAbx: int(c[col('dia_abx')]) });
+    });
+    const facilities = [...facMap].map(([code, up]) => ({ code, up })).sort((a, b) => a.up < b.up ? -1 : a.up > b.up ? 1 : a.code < b.code ? -1 : 1);
+    return dataset(facilities, rows, 'csv');
+  }
+
+  return { makeDemo, run, evaluate, segments, fromCSV, MIN_N, Z95, Z998 };
+})();
+if (typeof module !== 'undefined') module.exports = AW;
+
+</script>
+<script>
+const ROLE = 'chcp';
+{
+const RC = ({
+ all: { views: ['dashboard', 'clinic', 'actions', 'sms', 'about', 'import'] },
+ chcp: { views: ['clinic', 'inbox'], lang: 'bn' },
+ sup: { views: ['dashboard', 'actions', 'sms', 'clinic'], fixedUp: 'C', sms: ['L1', 'L2'] },
+ dist: { views: ['dashboard', 'upazilas', 'actions', 'about'], readOnly: true },
+ mis: { views: ['grid', 'sms', 'import', 'about'], sms: ['L3'] }
+})[ROLE];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MEN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MENs = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MBN = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+const MBNs = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রি', 'মে', 'জুন', 'জুলা', 'আগ', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+
+const T = {
+ en: {
+  tag_all: 'Antibiotic use for children at community clinics, checked every month from DHIS2', tag_chcp: "CHCP app · your clinic's antibiotic use, every month", tag_sup: 'Supervisor app · red flags and follow-up for your upazila', tag_dist: 'District app · every upazila at a glance', tag_mis: 'Data/MIS app · reports, data errors and stock-outs',
+  tMyClinic: 'My clinic', tInbox: 'Messages', tAlerts: 'Alerts', tUpz: 'Upazilas', tGrid: 'Data checks', tImport: 'Import data', tL3: 'Data messages',
+  yourClinic: 'Your clinic', yourClinicNote: 'In the real app, your DHIS2 login picks your clinic.', yourUp: 'Your upazila',
+  dTitleUp: v => v.n ? `${v.m}: ${v.N} ${v.n === 1 ? 'clinic' : 'clinics'} red-flagged in Upazila ${v.u}` : `${v.m}: no clinic red-flagged in Upazila ${v.u}`,
+  wAll: v => `${v.F} community clinics, ${v.U} upazilas.`, wUp: v => `${v.F} community clinics in Upazila ${v.u}.`,
+  roNote: 'Read-only here. Supervisors record their actions in the supervisor app.',
+  inTitle: 'Messages', inNote: 'Alerts sent to your phone when your clinic is red-flagged. Your supervisor gets a copy.', inNone: v => `No alerts for your clinic up to ${v.m}.`, inMonth: v => `${v.m} report`,
+  uTitle: v => v.k ? `${v.m}: red flags in ${v.K} of ${v.U} upazilas` : `${v.m}: no red flags in any upazila`, uNote: 'Click an upazila to open its dashboard.',
+  thUp: 'Upazila', thReports: 'Reports', thRedF: 'Red flags', thWatchF: 'To watch', thNoAct: 'No action yet', thOver: 'Overdue visits', thStill: 'Still above after visit', thCC: 'Cough/cold rate', thDia: 'Diarrhoea rate',
+  gTitle: v => `${v.m}: ${v.got} of ${v.N} reports received, ${v.P} ${v.p === 1 ? 'problem' : 'problems'} to check`,
+  gGrid: 'Reporting history, last 6 months', gOnly: 'Only clinics with a problem', gAll: 'Show all clinics', gCount: v => `${v.N} clinics shown`,
+  gKey: [['✓', 'Report received'], ['✕', 'Report missing'], ['!', "Numbers don't add up"], ['A', 'Antibiotic stock-out'], ['Z', 'ORS/zinc stock-out']],
+  oApps: 'Other apps in this demo', aChcp: 'CHCP app', aSup: 'Supervisor app', aDist: 'District app', aMis: 'Data/MIS app',
+  app: 'PHC Antibiotic Watch', tag: 'Antibiotic use for children at community clinics, checked every month from DHIS2', month: 'Reporting month',
+  tDash: 'Dashboard', tClinic: 'Clinic page', tAct: 'Follow-up', tSms: 'SMS alerts', tAbout: 'How it works',
+  demo: '<b>Demo data:</b> all clinics and numbers are made up (synthetic), not real DHIS2 data.', demoCsv: '<b>Your data:</b> showing the CSV you loaded. Nothing has left this browser.',
+  cc: 'Cough or cold (no pneumonia)', dia: 'Diarrhoea without blood', ccShort: 'Cough/cold', diaShort: 'Diarrhoea',
+  red: 'Red flag', watch: 'Watch', ok: 'Within limits', nr: 'Not rated',
+  missing: 'Report not received', error: 'Data error', stockout: 'Antibiotic stock-out', orsso: 'ORS/zinc stock-out', few: 'Fewer than 5 children',
+  upz: 'Upazila {u}', allUp: 'All upazilas',
+  dTitle: v => v.n ? `${v.m}: ${v.N} ${v.n === 1 ? 'clinic' : 'clinics'} red-flagged` : `${v.m}: no clinic red-flagged`,
+  dSub: v => `Cough/cold: ${v.A}. Diarrhoea: ${v.B}.` + (v.c ? ` ${v.C} ${v.c === 1 ? 'clinic is' : 'clinics are'} still above the limit after a supervision visit.` : '') + ' ' + v.W,
+  kAvg: 'District average, {ind}', kLast: 'Last month {p}', kRed: 'Red flags', kWatch: 'To watch', kOk: 'Within limits', kNr: 'Not rated', kRep: 'Reports received',
+  fTitle: v => `${v.ind}: every clinic against its limit`, fNote: 'Small clinics get wider limits. A clinic is red-flagged after two months in a row above the 99.8% line.',
+  xAxis: 'Children seen this month', yAxis: '% given an antibiotic', l998: '99.8% limit', l95: '95% limit', lAvg: 'District average', lSo: 'Stock-out, not rated',
+  tTitle: 'Clinics to act on', thClinic: 'Clinic', thKids: 'Children', thAbx: 'Antibiotic', thRate: 'Rate', thLim: 'Limit', thStatus: 'Status',
+  noFlags: 'No clinic above the limits this month.', monthsRun: v => `${v.K} ${v.k === 1 ? 'month' : 'months'} above`, csvBtn: 'Download this month (CSV)',
+  trTitle: v => `District average, last ${v.N} months`, trSub: v => `${v.ind}: ${v.p} in ${v.m}, ${v.q} a year earlier.`, trSub1: v => `${v.ind}: ${v.p} in ${v.m}.`,
+  dqTitle: 'Data and stock checks', dqComp: 'Reports received, by upazila', dqNone: 'No data or stock problems this month.',
+  qMissing: v => `${v.code}: report not received` + (v.k > 1 ? ` (${v.K} months running)` : ''),
+  qError: v => `${v.code}: ${v.ind} numbers don't add up (${v.x} antibiotics, ${v.n} children)`,
+  qAbx: v => `${v.code}: antibiotic stock-out, not rated`, qOrs: v => `${v.code}: ORS/zinc stock-out, diarrhoea not rated`,
+  cPick: 'Clinic', optRed: ' (red flag)', optWatch: ' (watch)',
+  cGot: v => `${v.x} of ${v.n} children got an antibiotic`, cAvg: v => `District average ${v.a} · Limit for a clinic this size ${v.l}`,
+  sRed: v => `Above the limit ${v.K} months in a row.`, sWatch1: 'Above the limit this month. One more month makes it a red flag.', sWatch: 'Higher than most clinics this month. Not a red flag.', sOk: 'Within the expected range.',
+  c6: 'Last 6 months (line = limit)', imci: 'What IMCI says',
+  tipsCC: ['A cough or cold without fast breathing or chest indrawing is not pneumonia and does not need an antibiotic.', 'Give home care advice: fluids, keep feeding, soothe the throat.', 'Ask the caregiver to come back at once if breathing becomes fast or difficult.'],
+  tipsDia: ['Diarrhoea without blood needs ORS and zinc, not an antibiotic.', 'Keep feeding and give extra fluids.', 'Usually only bloody diarrhoea (dysentery) needs an antibiotic.'],
+  sup: v => `Supervisor: UH&FPO, Upazila ${v.u}`, cFollow: v => `Follow-up: ${v.s}`,
+  cardTitle: 'Feedback card', cardNote: 'The card follows the language switch. CHCPs would get it in Bangla.', cardBtn: 'Download card (PNG)', dlOk: 'Saved.', dlNo: 'Not saved.',
+  kTitle: 'Monthly feedback card', kSub: 'Antibiotic use for children under 5', kClinic: v => `Community clinic ${v.code} · Upazila ${v.u}`, kTodo: 'What to do this month', kFoot: 'Sample data, not real DHIS2 data',
+  aTitle: 'Red-flag cases and follow-up', aNote: "Each red flag becomes a case. The supervisor records what was done, and the next month's data shows whether the rate came down.",
+  reset: 'Reset demo actions', saveNote: 'Saved in this browser only. In the real system this would go into DHIS2.',
+  lastAbove: 'Last above the limit: {m}', thInd: 'Indicator', thSince: 'Red flag since', thAction: 'Action', thNote: 'Latest note', thAfter: 'After the action',
+  open: 'No action yet', planned: 'Visit planned', visited: 'Visited', closed: 'Closed', overdue: 'overdue', due: 'due {d}',
+  fWait: 'Waiting for next month', fBack: 'Back within limits', fWatch: 'Lower, still watch', fStill: 'Still above the limit', fNr: 'Not rated that month',
+  upd: 'Update', fAct: 'Action', fStatus: 'Status', fDate: 'Date', fDue: 'Due date', fmNote: 'Note', save: 'Save', cancel: 'Cancel', formFor: v => `${v.code} · ${v.ind}`,
+  aVisit: 'Supportive supervision visit', aTraining: 'IMCI refresher', aLeaflet: 'Caregiver counselling materials', aSupply: 'Stock check', aOther: 'Other',
+  tOpen: 'No action yet', tPlanned: 'Visit planned', tVisited: 'Visited', tClosed: 'Closed', tStill: 'Still above after a visit', noCases: 'No red-flag cases up to this month.',
+  sTitle: v => `Alerts for ${v.m}`, sNote: 'Simulated outbox: nothing is sent. Phone numbers would come from DHIS2 user profiles.',
+  L1: 'Level 1', L1s: 'To the CHCP of each red-flagged clinic', L2: 'Level 2', L2s: 'To the UH&FPO of each upazila with a red flag', L3: 'Level 3', L3s: 'Data and stock problems, to the upazila statistician',
+  rCHCP: v => `CHCP, ${v.code}`, rUH: v => `UH&FPO, Upazila ${v.u}`, rStat: v => `Statistician, Upazila ${v.u}`,
+  notSent: 'Not sent (demo)', segs: v => `${v.len} characters · ${v.seg} SMS · ${v.enc}`, inEn: 'In English: ', copy: 'Copy', copied: 'Copied', noMsg: 'No messages at this level this month.',
+  sTot: v => `${v.m} messages, ${v.s} SMS segments in total.`,
+  abTitle: 'How it works', abIntro: 'A closed loop: the same DHIS2 data that raises a red flag shows, a month later, whether the follow-up worked.',
+  loop: [['DHIS2 monthly data', 'IMCI cases, antibiotics given and stock, per clinic'], ['Checks', 'Report received, numbers add up, stock available'], ['Red-flag engine', 'Funnel limits adjusted for over-dispersion'], ['Alert and card', 'SMS to the CHCP and UH&FPO, Bangla feedback card'], ['Supervisor follow-up', 'Visit or other action recorded in the tracker'], ['Next month', 'New data shows whether the rate came down']],
+  rTitle: 'Red-flag rules', oTitle: 'To confirm with DGHS before real use',
+  rules: ['Each clinic is compared with the district average for the same month and indicator.', 'Limits widen for clinics that see fewer children, so small clinics are not flagged by chance.', 'Limits are widened again for real differences between clinics (Spiegelhalter over-dispersion adjustment).', 'Above the 99.8% limit two months in a row: red flag. Once, or above the 95% limit: watch.', 'Not rated: fewer than 5 children, report missing, numbers that do not add up, or an antibiotic stock-out. ORS/zinc stock-out stops the diarrhoea rating only.', 'Community clinics only. UHC outpatient data would need its own comparison group.'],
+  open2: ['Which IMCI fields exist in DHIS2 for community clinics', 'Whether "antibiotic given" means prescribed or dispensed', 'DGHS MIS approval for read-only data access', 'SMS channel, and whether DHIS2 user profiles hold phone numbers', 'Who should get level 2 and 3 alerts in each upazila', 'Hackathon rules and judging criteria'],
+  ownTitle: 'Try it with your own data', ownNote: 'Paste a CSV with one row per clinic per month, or choose a file. Everything stays in your browser.',
+  cpDemo: 'Copy the demo data as CSV', csvRun: 'Run the engine on this data', csvBack: 'Back to demo data',
+  csvOk: v => `Loaded ${v.f} clinics and ${v.m} months.`, csvErr: v => `Could not read the CSV: ${v.e}`, cpOk: 'Demo data copied. Paste it into a spreadsheet to see the format.', cpNo: 'Copy was blocked by the browser.'
+ },
+ bn: {
+  tag_all: 'কমিউনিটি ক্লিনিকে শিশুদের অ্যান্টিবায়োটিক ব্যবহার, প্রতি মাসে DHIS2 থেকে যাচাই', tag_chcp: 'CHCP অ্যাপ · প্রতি মাসে আপনার ক্লিনিকের অ্যান্টিবায়োটিক ব্যবহার', tag_sup: 'সুপারভাইজার অ্যাপ · আপনার উপজেলার রেড ফ্ল্যাগ ও ফলো-আপ', tag_dist: 'জেলা অ্যাপ · এক নজরে সব উপজেলা', tag_mis: 'ডেটা/MIS অ্যাপ · রিপোর্ট, তথ্যের ভুল ও মজুত',
+  tMyClinic: 'আমার ক্লিনিক', tInbox: 'বার্তা', tAlerts: 'সতর্কবার্তা', tUpz: 'উপজেলা', tGrid: 'তথ্য যাচাই', tImport: 'তথ্য আমদানি', tL3: 'তথ্য বার্তা',
+  yourClinic: 'আপনার ক্লিনিক', yourClinicNote: 'আসল অ্যাপে আপনার DHIS2 লগইন থেকেই ক্লিনিক ঠিক হবে।', yourUp: 'আপনার উপজেলা',
+  dTitleUp: v => v.n ? `${v.m}: উপজেলা ${v.u}-এ ${v.N}টি ক্লিনিকে রেড ফ্ল্যাগ` : `${v.m}: উপজেলা ${v.u}-এ কোনো রেড ফ্ল্যাগ নেই`,
+  wAll: v => `${v.F}টি কমিউনিটি ক্লিনিক, ${v.U}টি উপজেলা।`, wUp: v => `উপজেলা ${v.u}-এ ${v.F}টি কমিউনিটি ক্লিনিক।`,
+  roNote: 'এখানে শুধু দেখা যায়। সুপারভাইজাররা সুপারভাইজার অ্যাপে ব্যবস্থা লেখেন।',
+  inTitle: 'বার্তা', inNote: 'আপনার ক্লিনিকে রেড ফ্ল্যাগ হলে এই বার্তা আপনার ফোনে যায়। সুপারভাইজারও একটি কপি পান।', inNone: v => `${v.m} পর্যন্ত আপনার ক্লিনিকের জন্য কোনো সতর্কবার্তা নেই।`, inMonth: v => `${v.m}-এর রিপোর্ট`,
+  uTitle: v => v.k ? `${v.m}: ${v.U}টি উপজেলার ${v.K}টিতে রেড ফ্ল্যাগ` : `${v.m}: কোনো উপজেলায় রেড ফ্ল্যাগ নেই`, uNote: 'কোনো উপজেলায় ক্লিক করলে তার ড্যাশবোর্ড খুলবে।',
+  thUp: 'উপজেলা', thReports: 'রিপোর্ট', thRedF: 'রেড ফ্ল্যাগ', thWatchF: 'নজরে রাখুন', thNoAct: 'ব্যবস্থা হয়নি', thOver: 'সময় পেরোনো পরিদর্শন', thStill: 'পরিদর্শনের পরেও উপরে', thCC: 'সর্দি-কাশির হার', thDia: 'ডায়রিয়ার হার',
+  gTitle: v => `${v.m}: ${v.N}টির মধ্যে ${v.got}টি রিপোর্ট এসেছে, ${v.P}টি সমস্যা দেখতে হবে`,
+  gGrid: 'গত ৬ মাসের রিপোর্টিং', gOnly: 'শুধু সমস্যাওয়ালা ক্লিনিক', gAll: 'সব ক্লিনিক দেখান', gCount: v => `${v.N}টি ক্লিনিক দেখানো হচ্ছে`,
+  gKey: [['✓', 'রিপোর্ট এসেছে'], ['✕', 'রিপোর্ট আসেনি'], ['!', 'হিসাব মিলছে না'], ['A', 'অ্যান্টিবায়োটিক মজুত নেই'], ['Z', 'ORS/জিংক মজুত নেই']],
+  oApps: 'এই ডেমোর অন্য অ্যাপ', aChcp: 'CHCP অ্যাপ', aSup: 'সুপারভাইজার অ্যাপ', aDist: 'জেলা অ্যাপ', aMis: 'ডেটা/MIS অ্যাপ',
+  app: 'পিএইচসি অ্যান্টিবায়োটিক ওয়াচ', tag: 'কমিউনিটি ক্লিনিকে শিশুদের অ্যান্টিবায়োটিক ব্যবহার, প্রতি মাসে DHIS2 থেকে যাচাই', month: 'রিপোর্টের মাস',
+  tDash: 'ড্যাশবোর্ড', tClinic: 'ক্লিনিক পাতা', tAct: 'ফলো-আপ', tSms: 'এসএমএস বার্তা', tAbout: 'কীভাবে কাজ করে',
+  demo: '<b>ডেমো তথ্য:</b> সব ক্লিনিক ও সংখ্যা বানানো (সিনথেটিক), বাস্তব DHIS2 তথ্য নয়।', demoCsv: '<b>আপনার তথ্য:</b> আপনার দেওয়া CSV দেখানো হচ্ছে। কিছুই এই ব্রাউজারের বাইরে যায়নি।',
+  cc: 'সর্দি-কাশি (নিউমোনিয়া নেই)', dia: 'রক্ত ছাড়া ডায়রিয়া', ccShort: 'সর্দি-কাশি', diaShort: 'ডায়রিয়া',
+  red: 'রেড ফ্ল্যাগ', watch: 'নজরে রাখুন', ok: 'সীমার মধ্যে', nr: 'মূল্যায়ন হয়নি',
+  missing: 'রিপোর্ট আসেনি', error: 'তথ্যে ভুল', stockout: 'অ্যান্টিবায়োটিক মজুত নেই', orsso: 'ORS/জিংক মজুত নেই', few: '৫ জনের কম শিশু',
+  upz: 'উপজেলা {u}', allUp: 'সব উপজেলা',
+  dTitle: v => v.n ? `${v.m}: ${v.N}টি ক্লিনিকে রেড ফ্ল্যাগ` : `${v.m}: কোনো ক্লিনিকে রেড ফ্ল্যাগ নেই`,
+  dSub: v => `সর্দি-কাশি: ${v.A}টি। ডায়রিয়া: ${v.B}টি।` + (v.c ? ` সুপারভিশন পরিদর্শনের পরেও ${v.C}টি ক্লিনিক সীমার উপরে।` : '') + ' ' + v.W,
+  kAvg: 'জেলার গড়, {ind}', kLast: 'গত মাসে {p}', kRed: 'রেড ফ্ল্যাগ', kWatch: 'নজরে রাখুন', kOk: 'সীমার মধ্যে', kNr: 'মূল্যায়ন হয়নি', kRep: 'রিপোর্ট এসেছে',
+  fTitle: v => `${v.ind}: প্রতিটি ক্লিনিক তার সীমার সাথে`, fNote: 'ছোট ক্লিনিকের সীমা বেশি চওড়া। টানা দুই মাস ৯৯.৮% রেখার উপরে থাকলে রেড ফ্ল্যাগ।',
+  xAxis: 'এই মাসে দেখা শিশু', yAxis: '% অ্যান্টিবায়োটিক পেয়েছে', l998: '৯৯.৮% সীমা', l95: '৯৫% সীমা', lAvg: 'জেলার গড়', lSo: 'মজুত নেই, মূল্যায়ন হয়নি',
+  tTitle: 'যেসব ক্লিনিকে ব্যবস্থা দরকার', thClinic: 'ক্লিনিক', thKids: 'শিশু', thAbx: 'অ্যান্টিবায়োটিক', thRate: 'হার', thLim: 'সীমা', thStatus: 'অবস্থা',
+  noFlags: 'এই মাসে কোনো ক্লিনিক সীমার উপরে নেই।', monthsRun: v => `${v.K} মাস সীমার উপরে`, csvBtn: 'এই মাসের তালিকা (CSV)',
+  trTitle: v => `গত ${v.N} মাসে জেলার গড়`, trSub: v => `${v.ind}: ${v.m}-এ ${v.p}, এক বছর আগে ${v.q}।`, trSub1: v => `${v.ind}: ${v.m}-এ ${v.p}।`,
+  dqTitle: 'তথ্য ও মজুত যাচাই', dqComp: 'উপজেলাভিত্তিক রিপোর্ট', dqNone: 'এই মাসে তথ্য বা মজুতের কোনো সমস্যা নেই।',
+  qMissing: v => `${v.code}: রিপোর্ট আসেনি` + (v.k > 1 ? ` (টানা ${v.K} মাস)` : ''),
+  qError: v => `${v.code}: ${v.ind}-এর হিসাব মিলছে না (${v.x}টি অ্যান্টিবায়োটিক, ${v.n} জন শিশু)`,
+  qAbx: v => `${v.code}: অ্যান্টিবায়োটিক মজুত নেই, মূল্যায়ন হয়নি`, qOrs: v => `${v.code}: ORS/জিংক মজুত নেই, ডায়রিয়া মূল্যায়ন হয়নি`,
+  cPick: 'ক্লিনিক', optRed: ' (রেড ফ্ল্যাগ)', optWatch: ' (নজরে রাখুন)',
+  cGot: v => `${v.n} জন শিশুর ${v.x} জন অ্যান্টিবায়োটিক পেয়েছে`, cAvg: v => `জেলার গড় ${v.a} · এই আকারের ক্লিনিকের সীমা ${v.l}`,
+  sRed: v => `টানা ${v.K} মাস সীমার উপরে।`, sWatch1: 'এই মাসে সীমার উপরে। আরেক মাস থাকলে রেড ফ্ল্যাগ হবে।', sWatch: 'এই মাসে বেশিরভাগ ক্লিনিকের চেয়ে বেশি। রেড ফ্ল্যাগ নয়।', sOk: 'স্বাভাবিক সীমার মধ্যে।',
+  c6: 'গত ৬ মাস (দাগ = সীমা)', imci: 'IMCI কী বলে',
+  tipsCC: ['দ্রুত শ্বাস বা বুকের নিচের অংশ দেবে যাওয়া না থাকলে সর্দি-কাশি নিউমোনিয়া নয়, অ্যান্টিবায়োটিক লাগে না।', 'বাড়িতে যত্নের পরামর্শ দিন: বেশি তরল, খাওয়ানো চালিয়ে যাওয়া, গলায় আরাম।', 'শ্বাস দ্রুত বা কষ্টকর হলে সাথে সাথে ফিরে আসতে বলুন।'],
+  tipsDia: ['রক্ত ছাড়া ডায়রিয়ায় ORS ও জিংক দিন, অ্যান্টিবায়োটিক নয়।', 'খাওয়ানো চালিয়ে যান, বাড়তি তরল দিন।', 'সাধারণত শুধু রক্ত আমাশয়ে (রক্তসহ ডায়রিয়া) অ্যান্টিবায়োটিক লাগে।'],
+  sup: v => `সুপারভাইজার: UH&FPO, উপজেলা ${v.u}`, cFollow: v => `ফলো-আপ: ${v.s}`,
+  cardTitle: 'ফিডব্যাক কার্ড', cardNote: 'কার্ডটি ভাষা বদলের সাথে বদলায়। CHCP-রা বাংলায় পাবেন।', cardBtn: 'কার্ড ডাউনলোড (PNG)', dlOk: 'সংরক্ষিত হয়েছে।', dlNo: 'সংরক্ষণ হয়নি।',
+  kTitle: 'মাসিক ফিডব্যাক কার্ড', kSub: '৫ বছরের কম বয়সী শিশুদের অ্যান্টিবায়োটিক ব্যবহার', kClinic: v => `কমিউনিটি ক্লিনিক ${v.code} · উপজেলা ${v.u}`, kTodo: 'এই মাসে কী করবেন', kFoot: 'নমুনা তথ্য, বাস্তব DHIS2 তথ্য নয়',
+  aTitle: 'রেড ফ্ল্যাগ ও ফলো-আপ', aNote: 'প্রতিটি রেড ফ্ল্যাগ একটি কেস। সুপারভাইজার কী করেছেন তা লেখেন, আর পরের মাসের তথ্য দেখায় হার কমেছে কি না।',
+  reset: 'ডেমো ফলো-আপ রিসেট', saveNote: 'শুধু এই ব্রাউজারে সংরক্ষিত। আসল ব্যবস্থায় এটি DHIS2-তে যাবে।',
+  lastAbove: 'শেষবার সীমার উপরে: {m}', thInd: 'সূচক', thSince: 'রেড ফ্ল্যাগ শুরু', thAction: 'ব্যবস্থা', thNote: 'সর্বশেষ মন্তব্য', thAfter: 'ব্যবস্থার পরে',
+  open: 'এখনও ব্যবস্থা নেওয়া হয়নি', planned: 'পরিদর্শন পরিকল্পিত', visited: 'পরিদর্শন হয়েছে', closed: 'বন্ধ', overdue: 'সময় পেরিয়েছে', due: 'শেষ তারিখ {d}',
+  fWait: 'পরের মাসের তথ্যের অপেক্ষা', fBack: 'সীমার মধ্যে ফিরেছে', fWatch: 'কমেছে, তবু নজরে রাখুন', fStill: 'এখনও সীমার উপরে', fNr: 'সে মাসে মূল্যায়ন হয়নি',
+  upd: 'হালনাগাদ', fAct: 'ব্যবস্থা', fStatus: 'অবস্থা', fDate: 'তারিখ', fDue: 'শেষ তারিখ', fmNote: 'মন্তব্য', save: 'সংরক্ষণ', cancel: 'বাতিল', formFor: v => `${v.code} · ${v.ind}`,
+  aVisit: 'সাপোর্টিভ সুপারভিশন পরিদর্শন', aTraining: 'IMCI রিফ্রেশার', aLeaflet: 'অভিভাবকদের কাউন্সেলিং উপকরণ', aSupply: 'মজুত যাচাই', aOther: 'অন্যান্য',
+  tOpen: 'ব্যবস্থা হয়নি', tPlanned: 'পরিকল্পিত', tVisited: 'পরিদর্শন হয়েছে', tClosed: 'বন্ধ', tStill: 'পরিদর্শনের পরেও সীমার উপরে', noCases: 'এই মাস পর্যন্ত কোনো রেড ফ্ল্যাগ কেস নেই।',
+  sTitle: v => `${v.m}-এর সতর্কবার্তা`, sNote: 'নমুনা আউটবক্স: কিছুই পাঠানো হয় না। ফোন নম্বর আসবে DHIS2 ইউজার প্রোফাইল থেকে।',
+  L1: 'লেভেল ১', L1s: 'রেড ফ্ল্যাগ পাওয়া প্রতিটি ক্লিনিকের CHCP-কে', L2: 'লেভেল ২', L2s: 'রেড ফ্ল্যাগ থাকা প্রতিটি উপজেলার UH&FPO-কে', L3: 'লেভেল ৩', L3s: 'তথ্য ও মজুতের সমস্যা, উপজেলা পরিসংখ্যানবিদকে',
+  rCHCP: v => `CHCP, ${v.code}`, rUH: v => `UH&FPO, উপজেলা ${v.u}`, rStat: v => `পরিসংখ্যানবিদ, উপজেলা ${v.u}`,
+  notSent: 'পাঠানো হয়নি (ডেমো)', segs: v => `${v.len} অক্ষর · ${v.seg}টি এসএমএস · ${v.enc}`, inEn: 'ইংরেজিতে: ', copy: 'কপি', copied: 'কপি হয়েছে', noMsg: 'এই মাসে এই লেভেলে কোনো বার্তা নেই।',
+  sTot: v => `মোট ${v.m}টি বার্তা, ${v.s}টি এসএমএস অংশ।`,
+  abTitle: 'কীভাবে কাজ করে', abIntro: 'একটি পূর্ণ চক্র: যে DHIS2 তথ্য রেড ফ্ল্যাগ তোলে, এক মাস পরে সেই তথ্যই দেখায় ফলো-আপ কাজ করেছে কি না।',
+  loop: [['DHIS2 মাসিক তথ্য', 'প্রতি ক্লিনিকের IMCI রোগী, অ্যান্টিবায়োটিক ও মজুত'], ['যাচাই', 'রিপোর্ট এসেছে, হিসাব মেলে, মজুত আছে'], ['রেড ফ্ল্যাগ ইঞ্জিন', 'ওভার-ডিসপারশন সমন্বিত ফানেল সীমা'], ['বার্তা ও কার্ড', 'CHCP ও UH&FPO-কে এসএমএস, বাংলা ফিডব্যাক কার্ড'], ['সুপারভাইজারের ফলো-আপ', 'পরিদর্শন বা অন্য ব্যবস্থা ট্র্যাকারে লেখা'], ['পরের মাস', 'নতুন তথ্য দেখায় হার কমেছে কি না']],
+  rTitle: 'রেড ফ্ল্যাগের নিয়ম', oTitle: 'বাস্তবে চালুর আগে DGHS-এর সাথে নিশ্চিত করতে হবে',
+  rules: ['প্রতিটি ক্লিনিককে একই মাস ও একই সূচকের জেলার গড়ের সাথে তুলনা করা হয়।', 'যে ক্লিনিকে শিশু কম আসে তার সীমা বেশি চওড়া, যাতে ছোট ক্লিনিক শুধু কাকতালীয়ভাবে ফ্ল্যাগ না পায়।', 'ক্লিনিকগুলোর মধ্যে বাস্তব পার্থক্যের জন্য সীমা আরও সমন্বয় করা হয় (Spiegelhalter ওভার-ডিসপারশন পদ্ধতি)।', 'টানা দুই মাস ৯৯.৮% সীমার উপরে: রেড ফ্ল্যাগ। একবার, বা ৯৫% সীমার উপরে: নজরে রাখুন।', 'মূল্যায়ন হয় না: ৫ জনের কম শিশু, রিপোর্ট আসেনি, হিসাব মেলে না, বা অ্যান্টিবায়োটিক মজুত নেই। ORS/জিংক মজুত না থাকলে শুধু ডায়রিয়া মূল্যায়ন বন্ধ থাকে।', 'শুধু কমিউনিটি ক্লিনিক। UHC বহির্বিভাগের তথ্যের জন্য আলাদা তুলনা দল লাগবে।'],
+  open2: ['কমিউনিটি ক্লিনিকের কোন IMCI তথ্য DHIS2-তে আছে', '"অ্যান্টিবায়োটিক দেওয়া" মানে প্রেসক্রাইব নাকি বিতরণ', 'শুধু পড়ার অনুমতির জন্য DGHS MIS অনুমোদন', 'এসএমএস চ্যানেল, এবং DHIS2 ইউজার প্রোফাইলে ফোন নম্বর আছে কি না', 'প্রতিটি উপজেলায় লেভেল ২ ও ৩ বার্তা কে পাবেন', 'হ্যাকাথনের নিয়ম ও বিচারের মানদণ্ড'],
+  ownTitle: 'নিজের তথ্য দিয়ে চালিয়ে দেখুন', ownNote: 'প্রতি ক্লিনিকের প্রতি মাসের জন্য এক সারি করে CSV পেস্ট করুন, বা ফাইল বাছুন। সব তথ্য আপনার ব্রাউজারেই থাকে।',
+  cpDemo: 'ডেমো তথ্য CSV হিসেবে কপি', csvRun: 'এই তথ্যে ইঞ্জিন চালান', csvBack: 'ডেমো তথ্যে ফিরুন',
+  csvOk: v => `${v.f}টি ক্লিনিক ও ${v.m} মাসের তথ্য লোড হয়েছে।`, csvErr: v => `CSV পড়া যায়নি: ${v.e}`, cpOk: 'ডেমো তথ্য কপি হয়েছে। ফরম্যাট দেখতে স্প্রেডশিটে পেস্ট করুন।', cpNo: 'ব্রাউজার কপি করতে দেয়নি।'
+ }
+};
+
+const st = { lang: RC.lang || 'en', mi: 0, ind: 'cc', up: '', clinic: '', view: 'dashboard' };
+let ds = AW.makeDemo(), E = AW.run(ds);
+st.mi = E.M - 1;
+try { const s = JSON.parse(localStorage.getItem('aw-ui-v1-' + ROLE) || '{}'); for (const k of ['lang', 'ind', 'up', 'clinic']) if (s[k] != null) st[k] = s[k]; } catch (e) {}
+if (!['en', 'bn'].includes(st.lang)) st.lang = 'en';
+if (!['cc', 'dia'].includes(st.ind)) st.ind = 'cc';
+if (RC.fixedUp && !ds.facilities.some(f => f.up === st.up)) st.up = RC.fixedUp;
+const saveUI = () => { try { localStorage.setItem('aw-ui-v1-' + ROLE, JSON.stringify({ lang: st.lang, ind: st.ind, up: st.up, clinic: st.clinic })); } catch (e) {} };
+
+const t = (k, v) => { const s = T[st.lang][k] ?? T.en[k] ?? k; return typeof s === 'function' ? s(v || {}) : (typeof s === 'string' ? s.replace(/\{(\w+)\}/g, (m, a) => v && v[a] != null ? v[a] : m) : s); };
+const h = (k, v) => esc(t(k, v));
+const BD = '০১২৩৪৫৬৭৮৯';
+const num = x => st.lang === 'bn' ? String(x).replace(/\d/g, d => BD[d]) : String(x);
+const pct = p => p == null || isNaN(p) ? '—' : num(Math.round(p * 100)) + '%';
+const mLabel = (key, short) => { const y = key.slice(0, 4), m = +key.slice(5) - 1; return st.lang === 'bn' ? (short ? MBNs : MBN)[m] + ' ' + num(y) : (short ? MENs : MEN)[m] + ' ' + y; };
+const bnM = key => { const y = key.slice(0, 4), m = +key.slice(5) - 1; return MBN[m] + ' ' + y.replace(/\d/g, d => BD[d]); };
+const enM = key => MENs[+key.slice(5) - 1] + ' ' + key.slice(0, 4);
+const indName = (ind, short) => t(short ? ind + 'Short' : ind);
+const isoToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const fmtDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return st.lang === 'bn' ? num(+d) + ' ' + MBN[+m - 1] + ' ' + num(y) : (+d) + ' ' + MENs[+m - 1] + ' ' + y; };
+const facs = () => ds.facilities.filter(f => !st.up || f.up === st.up);
+const upz = () => [...new Set(ds.facilities.map(f => f.up))];
+const LV = { red: 'c-red', watch: 'c-watch', ok: 'c-ok', nr: 'c-nr' };
+const chip = lv => `<span class="chip ${LV[lv]}">${h(lv)}</span>`;
+const reason = o => h(o.status === 'missing' ? 'missing' : o.status === 'error' ? 'error' : o.status === 'stockout' ? 'stockout' : o.status === 'orsso' ? 'orsso' : 'few');
+
+// ---------- follow-up store ----------
+const SEED = {
+ 'CC-F02|cc|2026-01': [{ date: '2026-03-09', status: 'closed', type: 'visit', note: { en: 'Visit done with the CHCP. Went through the IMCI cough and cold chart together.', bn: 'CHCP-র সাথে পরিদর্শন হয়েছে। একসাথে IMCI সর্দি-কাশি চার্ট দেখা হয়েছে।' } }],
+ 'CC-B09|cc|2026-06': [{ date: '2026-08-12', status: 'closed', type: 'visit', note: { en: 'Visit done. Caregivers were asking for antibiotics, so counselling leaflets were given.', bn: 'পরিদর্শন হয়েছে। অভিভাবকরা অ্যান্টিবায়োটিক চাইছিলেন, তাই কাউন্সেলিং লিফলেট দেওয়া হয়েছে।' } }],
+ 'CC-F05|cc|2026-08': [{ date: '2026-09-24', status: 'visited', type: 'visit', note: { en: 'Visit done. CHCP agreed to follow the IMCI chart. Check again next month.', bn: 'পরিদর্শন হয়েছে। CHCP IMCI চার্ট মানবেন বলেছেন। পরের মাসে আবার দেখা হবে।' } }],
+ 'CC-C12|cc|2026-09': [{ date: '2026-11-02', status: 'planned', due: '2026-11-20', type: 'visit', note: { en: 'Visit planned with the UH&FPO.', bn: 'UH&FPO-র সাথে পরিদর্শনের পরিকল্পনা হয়েছে।' } }]
+};
+const AKEY = () => 'aw-actions-v1' + (ds.source === 'csv' ? '-csv' : '');
+let acts = {};
+function loadActs() {
+ acts = ds.source === 'demo' ? JSON.parse(JSON.stringify(SEED)) : {};
+ try { const s = localStorage.getItem(AKEY()); if (s) acts = JSON.parse(s); } catch (e) {}
+}
+const saveActs = () => { try { localStorage.setItem(AKEY(), JSON.stringify(acts)); } catch (e) {} };
+const noteText = n => !n ? '' : typeof n === 'string' ? n : (n[st.lang] || n.en || '');
+function caseState(c) {
+ const list = (acts[c.id] || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+ const last = list[list.length - 1];
+ const status = last ? last.status : 'open';
+ const done = list.filter(a => a.status === 'visited' || a.status === 'closed');
+ let follow = null;
+ if (done.length) {
+  const mk = done[done.length - 1].date.slice(0, 7);
+  const after = ds.months.findIndex(m => m > mk);
+  if (after < 0 || after > st.mi) follow = 'fWait';
+  else { const o = E.row(c.ind, st.mi, c.code); follow = o.status === 'above99' ? 'fStill' : o.status === 'above95' ? 'fWatch' : o.status === 'ok' ? 'fBack' : 'fNr'; }
+ }
+ const overdue = status === 'planned' && last.due && last.due < isoToday();
+ return { list, last, status, follow, overdue };
+}
+const casesNow = () => E.cases(st.mi);
+
+// ---------- static text ----------
+function applyStatic() {
+ document.documentElement.lang = st.lang === 'bn' ? 'bn' : 'en';
+ for (const el of $$('[data-t]')) { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v; }
+ $('#l-en').setAttribute('aria-pressed', st.lang === 'en'); $('#l-bn').setAttribute('aria-pressed', st.lang === 'bn');
+ $('#demo').innerHTML = ds.source === 'demo' ? t('demo') : t('demoCsv');
+ $('#month').innerHTML = ds.months.map((m, i) => `<option value="${i}"${i === st.mi ? ' selected' : ''}>${esc(mLabel(m))}</option>`).reverse().join('');
+ const upOpts = upz().map(u => `<option value="${esc(u)}"${u === st.up ? ' selected' : ''}>${h('upz', { u })}</option>`).join('');
+ $('#upz').innerHTML = (RC.fixedUp ? '' : `<option value="">${h('allUp')}</option>`) + upOpts;
+ $('#gupz').innerHTML = `<option value="">${h('allUp')}</option>` + upOpts;
+ if (RC.fixedUp) { const l = $('label[for=upz]'); l.className = 'mut'; l.textContent = t('yourUp'); }
+ if (ROLE === 'chcp') { $('label[for=pick]').textContent = t('yourClinic'); $('#pick-note').hidden = false; }
+ $('#reset').hidden = !!RC.readOnly;
+ $('#i-cc').setAttribute('aria-pressed', st.ind === 'cc'); $('#i-dia').setAttribute('aria-pressed', st.ind === 'dia');
+ $('#loop').innerHTML = t('loop').map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('');
+ $('#rules').innerHTML = t('rules').map(x => `<li>${esc(x)}</li>`).join('');
+ $('#open').innerHTML = t('open2').map(x => `<li>${esc(x)}</li>`).join('');
+}
+
+// ---------- dashboard ----------
+function renderDash() {
+ const mi = st.mi, ind = st.ind, M = ds.months[mi];
+ const cases = casesNow();
+ const redNow = [];
+ for (const i of ['cc', 'dia']) for (const f of facs()) if (E.level(i, mi, f.code) === 'red') redNow.push({ code: f.code, ind: i });
+ const nClin = new Set(redNow.map(r => r.code)).size;
+ const A = redNow.filter(r => r.ind === 'cc').length, B = redNow.filter(r => r.ind === 'dia').length;
+ const still = cases.filter(c => c.end === mi && (!st.up || c.up === st.up) && caseState(c).follow === 'fStill').length;
+ $('#d-title').textContent = t(st.up ? 'dTitleUp' : 'dTitle', { n: nClin, N: num(nClin), m: mLabel(M), u: st.up });
+ $('#d-sub').textContent = t('dSub', { A: num(A), B: num(B), c: still, C: num(still), W: st.up ? t('wUp', { F: num(facs().length), u: st.up }) : t('wAll', { F: num(ds.facilities.length), U: num(upz().length) }) });
+ const e = E.ev[ind][mi], fs = facs();
+ const lv = fs.map(f => E.level(ind, mi, f.code));
+ const cnt = k => lv.filter(x => x === k).length;
+ const got = fs.filter(f => ds.get(f.code, mi)).length;
+ const prev = mi > 0 ? E.ev[ind][mi - 1].theta : null;
+ $('#kpis').innerHTML = [
+  ['', h('kAvg', { ind: indName(ind, true).toLowerCase() }), pct(e.theta), prev != null ? h('kLast', { p: pct(prev) }) : ''],
+  ['k-red', h('kRed'), num(cnt('red')), ''], ['k-watch', h('kWatch'), num(cnt('watch')), ''],
+  ['', h('kOk'), num(cnt('ok')), ''], ['', h('kNr'), num(cnt('nr')), ''],
+  ['', h('kRep'), num(got) + '<small>/' + num(fs.length) + '</small>', '']
+ ].map(([c, l, v, s]) => `<div class="kpi ${c}"><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`).join('');
+ $('#f-title').textContent = t('fTitle', { ind: indName(ind, true) });
+ $('#flegend').innerHTML = `<span><i style="background:var(--red)"></i>${h('red')}</span><span><i style="background:var(--amb)"></i>${h('watch')}</span><span><i style="background:var(--okc)"></i>${h('ok')}</span><span><i style="border:2px solid var(--okc)"></i>${h('lSo')}</span><span><em></em>${h('l998')}</span><span><em style="border-top-style:dashed"></em>${h('l95')}</span><span><em style="border-top-color:var(--g)"></em>${h('lAvg')} ${pct(e.theta)}</span>`;
+ // flag table
+ const rows = fs.map(f => ({ f, o: E.row(ind, mi, f.code), lv: E.level(ind, mi, f.code) })).filter(r => r.lv === 'red' || r.lv === 'watch').sort((a, b) => (a.lv === 'red' ? 0 : 1) - (b.lv === 'red' ? 0 : 1) || b.o.p - a.o.p);
+ $('#flags').innerHTML = rows.length ? `<thead><tr><th>${h('thClinic')}</th><th class="r">${h('thKids')}</th><th class="r">${h('thRate')}</th><th class="r">${h('thLim')}</th><th>${h('thStatus')}</th></tr></thead><tbody>` + rows.map(({ f, o, lv }) => {
+  const k = E.runLength(ind, mi, f.code);
+  return `<tr class="go" data-code="${esc(f.code)}" tabindex="0"><td><b>${esc(f.code)}</b><br><span class="mut">${h('upz', { u: f.up })}</span></td><td class="r num">${num(o.x)}/${num(o.n)}</td><td class="r num"><b>${pct(o.p)}</b></td><td class="r num">${pct(o.hi99)}</td><td>${chip(lv)}${k ? `<br><span class="mut" style="font-size:14px">${h('monthsRun', { k, K: num(k) })}</span>` : ''}</td></tr>`;
+ }).join('') + '</tbody>' : `<tbody><tr><td>${h('noFlags')}</td></tr></tbody>`;
+ // trend
+ const yAgo = mi - 12;
+ $('#tr-title').textContent = t('trTitle', { N: num(mi + 1) });
+ $('#tr-sub').textContent = yAgo >= 0 ? t('trSub', { ind: indName(ind, true), p: pct(e.theta), m: mLabel(M), q: pct(E.ev[ind][yAgo].theta) }) : t('trSub1', { ind: indName(ind, true), p: pct(e.theta), m: mLabel(M) });
+ // data quality
+ $('#dq').innerHTML = dqHTML(mi);
+ drawFunnel(); drawTrend();
+}
+
+function dqHTML(mi) {
+ const q = E.quality(mi);
+ const issues = q.issues.filter(x => !st.up || x.up === st.up);
+ return q.comp.filter(c => !st.up || c.up === st.up).map(c => `<div class="qrow"><span>${h('upz', { u: c.up })}</span><span class="qbar"><i style="width:${(100 * c.got / c.expected).toFixed(1)}%"></i></span><span class="num">${num(c.got)}/${num(c.expected)}</span></div>`).join('') +
+  `<ul class="qlist">` + (issues.length ? issues.map(x => {
+   const v = { code: x.code, k: x.k, K: num(x.k || 0), ind: x.ind ? indName(x.ind, true) : '', x: num(x.x), n: num(x.n) };
+   const key = { missing: 'qMissing', error: 'qError', abxso: 'qAbx', orsso: 'qOrs' }[x.type];
+   const c = x.type === 'missing' || x.type === 'error' ? 'c-red' : 'c-watch';
+   return `<li><span class="chip ${c}">${h(x.type === 'missing' ? 'missing' : x.type === 'error' ? 'error' : x.type === 'abxso' ? 'stockout' : 'orsso')}</span> ${h(key, v)}</li>`;
+  }).join('') : `<li>${h('dqNone')}</li>`) + '</ul>';
+}
+function nice(maxv) { const steps = [10, 20, 25, 50, 100, 200, 250, 500]; for (const s of steps) if (maxv / s <= 6) return s; return 1000; }
+const svgEl = s => $(s + ' svg');
+function drawFunnel() {
+ const s = svgEl('#funnel'), W = s.clientWidth, H = s.clientHeight;
+ if (!W || !H) return;
+ const e = E.ev[st.ind][st.mi];
+ const pts = e.rows.filter(o => o.status === 'rated' || o.status === 'above99' || o.status === 'above95' || o.status === 'ok' || ((o.status === 'stockout' || o.status === 'orsso') && o.n >= AW.MIN_N));
+ const narrow = W < 520;
+ const m = { l: narrow ? 40 : 52, r: 16, t: 14, b: 46 };
+ const nmax = Math.max(20, ...pts.map(o => o.n)) * 1.06;
+ const step = nice(nmax), xmax = Math.ceil(nmax / step) * step;
+ const X = n => m.l + n / xmax * (W - m.l - m.r), Y = p => m.t + (1 - p) * (H - m.t - m.b);
+ let g = '';
+ for (let p = 0; p <= 1.0001; p += 0.25) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${Y(p) + 5}" text-anchor="end" font-size="14" fill="var(--mut)">${num(Math.round(p * 100))}%</text>`;
+ for (let n = 0; n <= xmax; n += step) { if (narrow && (n / step) % 2) continue; g += `<text x="${X(n)}" y="${H - m.b + 22}" text-anchor="middle" font-size="14" fill="var(--mut)">${num(n)}</text>`; }
+ g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle" font-size="14" fill="var(--mut)">${h('xAxis')}</text>`;
+ g += `<text transform="translate(13 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" font-size="14" fill="var(--mut)">${narrow ? '%' : h('yAxis')}</text>`;
+ const curve = z => { let d = ''; for (let i = 0; i <= 90; i++) { const n = AW.MIN_N + (xmax - AW.MIN_N) * i / 90; d += (i ? 'L' : 'M') + X(n).toFixed(1) + ',' + Y(e.lim(n, z)).toFixed(1); } return d; };
+ if (e.N) {
+  g += `<path d="${curve(AW.Z998)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="${curve(-AW.Z998)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  g += `<path d="${curve(AW.Z95)}" fill="none" stroke="var(--mut)" stroke-dasharray="5 4"/><path d="${curve(-AW.Z95)}" fill="none" stroke="var(--mut)" stroke-dasharray="5 4"/>`;
+  g += `<line x1="${X(AW.MIN_N)}" x2="${W - m.r}" y1="${Y(e.theta)}" y2="${Y(e.theta)}" stroke="var(--g)" stroke-width="2"/>`;
+ }
+ const ord = { ok: 0, watch: 1, nr: 0, red: 2 };
+ const dots = pts.map(o => ({ o, lv: (o.status === 'stockout' || o.status === 'orsso') ? 'so' : E.level(st.ind, st.mi, o.code) })).sort((a, b) => (ord[a.lv] || 0) - (ord[b.lv] || 0));
+ for (const { o, lv } of dots) {
+  const dim = st.up && o.up !== st.up ? ' opacity=".18"' : '';
+  const col = lv === 'red' ? 'var(--red)' : lv === 'watch' ? 'var(--amb)' : 'var(--okc)';
+  const r = lv === 'red' ? 7 : lv === 'watch' ? 5.5 : 4.5;
+  g += lv === 'so' ? `<circle cx="${X(o.n)}" cy="${Y(o.p)}" r="5" fill="var(--pan)" stroke="var(--okc)" stroke-width="2" data-code="${esc(o.code)}"${dim} style="cursor:pointer"/>`
+   : `<circle cx="${X(o.n)}" cy="${Y(o.p)}" r="${r}" fill="${col}" stroke="var(--pan)" stroke-width="1.5" data-code="${esc(o.code)}"${dim} style="cursor:pointer"/>`;
+ }
+ const labs = dots.filter(d => d.lv === 'red' && (!st.up || d.o.up === st.up)).map(d => ({ o: d.o, x: X(d.o.n), y: Y(d.o.p) })).sort((a, b) => a.y - b.y);
+ const lx = labs.length ? Math.max(...labs.map(l => l.x)) + 16 : 0, right = lx < W - 70;
+ let lastY = -1e9;
+ for (const L of labs) {
+  const ly = Math.max(L.y + 5, lastY + 18); lastY = ly;
+  const tx = right ? lx : L.x - 12;
+  if (right) g += `<line x1="${L.x + 7}" y1="${L.y}" x2="${tx - 3}" y2="${ly - 5}" stroke="var(--red)" stroke-width="1"/>`;
+  g += `<text x="${tx}" y="${ly}" text-anchor="${right ? 'start' : 'end'}" font-size="14" font-weight="700" fill="var(--red)" style="paint-order:stroke;stroke:var(--pan);stroke-width:4px">${esc(L.o.code)}</text>`;
+ }
+ s.innerHTML = g;
+}
+function drawTrend() {
+ const s = svgEl('#trend'), W = s.clientWidth, H = s.clientHeight;
+ if (!W || !H) return;
+ const n = st.mi + 1, narrow = W < 520;
+ const m = { l: 44, r: narrow ? 16 : 150, t: 16, b: 34 };
+ const vals = { cc: E.ev.cc.slice(0, n).map(e => e.theta), dia: E.ev.dia.slice(0, n).map(e => e.theta) };
+ const top = Math.min(1, Math.ceil(Math.max(0.2, ...vals.cc, ...vals.dia) * 10 + 1) / 10);
+ const X = i => m.l + (n === 1 ? 0 : i / (n - 1)) * (W - m.l - m.r), Y = p => m.t + (1 - p / top) * (H - m.t - m.b);
+ let g = '';
+ for (let p = 0; p <= top + 1e-9; p += 0.1) { if (Math.round(p * 10) % (top > 0.5 ? 2 : 1)) continue; g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${Y(p) + 5}" text-anchor="end" font-size="14" fill="var(--mut)">${num(Math.round(p * 100))}%</text>`; }
+ const every = narrow ? 6 : 3;
+ for (let i = 0; i < n; i++) if ((n - 1 - i) % every === 0) g += `<text x="${X(i)}" y="${H - 10}" text-anchor="middle" font-size="14" fill="var(--mut)">${esc(mLabel(ds.months[i], true).split(' ')[0])}</text>`;
+ const line = arr => arr.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join('');
+ for (const ind of ['dia', 'cc']) {
+  const on = ind === st.ind, col = on ? 'var(--g)' : 'var(--okc)';
+  g += `<path d="${line(vals[ind])}" fill="none" stroke="${col}" stroke-width="${on ? 3 : 2}"/>`;
+  const v = vals[ind][n - 1];
+  g += `<circle cx="${X(n - 1)}" cy="${Y(v)}" r="4" fill="${col}"/>`;
+  if (!narrow) g += `<text x="${X(n - 1) + 10}" y="${Y(v) + 5}" font-size="14" font-weight="${on ? 700 : 400}" fill="${on ? 'var(--ink)' : 'var(--mut)'}">${h(ind + 'Short')} ${pct(v)}</text>`;
+ }
+ if (narrow) g += `<text x="${m.l}" y="${m.t + 4}" font-size="14" fill="var(--mut)"><tspan fill="var(--g)" font-weight="700">— ${h(st.ind + 'Short')}</tspan>  — ${h((st.ind === 'cc' ? 'dia' : 'cc') + 'Short')}</text>`;
+ s.innerHTML = g;
+}
+
+// funnel interaction
+{
+ const tip = $('#ftip'), fig = $('#funnel');
+ fig.addEventListener('mousemove', ev => {
+  const c = ev.target.closest('circle[data-code]');
+  if (!c) { tip.style.display = 'none'; return; }
+  const o = E.row(st.ind, st.mi, c.dataset.code);
+  const lv = o.status === 'stockout' || o.status === 'orsso' ? reason(o) : h(E.level(st.ind, st.mi, o.code));
+  tip.innerHTML = `<b>${esc(o.code)}</b> · ${num(o.x)}/${num(o.n)} (${pct(o.p)}) · ${lv}`;
+  const r = fig.getBoundingClientRect();
+  tip.style.display = 'block';
+  const x = ev.clientX - r.left, w = tip.offsetWidth;
+  tip.style.left = Math.max(0, Math.min(r.width - w, x - w / 2)) + 'px';
+  tip.style.top = Math.max(0, ev.clientY - r.top - 44) + 'px';
+ });
+ fig.addEventListener('mouseleave', () => tip.style.display = 'none');
+ fig.addEventListener('click', ev => { const c = ev.target.closest('circle[data-code]'); if (c) openClinic(c.dataset.code); });
+ const go = ev => { const tr = ev.target.closest('tr[data-code]'); if (tr && (ev.type === 'click' || ev.key === 'Enter')) openClinic(tr.dataset.code); };
+ $('#flags').addEventListener('click', go); $('#flags').addEventListener('keydown', go);
+}
+function openClinic(code) { if (!RC.views.includes('clinic')) return; st.clinic = code; saveUI(); location.hash = 'clinic'; }
+
+// ---------- clinic page ----------
+function clinicLevel(code) { const a = E.level('cc', st.mi, code), b = E.level('dia', st.mi, code); return a === 'red' || b === 'red' ? 'red' : a === 'watch' || b === 'watch' ? 'watch' : ''; }
+function defaultClinic() {
+ const pool = RC.fixedUp ? facs() : ds.facilities;
+ if (st.clinic && pool.some(f => f.code === st.clinic)) return st.clinic;
+ const r = pool.find(f => clinicLevel(f.code) === 'red') || pool.find(f => clinicLevel(f.code) === 'watch') || pool[0];
+ return r ? r.code : '';
+}
+function indInfo(ind, code) {
+ const o = E.row(ind, st.mi, code), lv = E.level(ind, st.mi, code), k = E.runLength(ind, st.mi, code), e = E.ev[ind][st.mi];
+ const hist = [];
+ for (let i = Math.max(0, st.mi - 5); i <= st.mi; i++) hist.push({ m: ds.months[i], o: E.row(ind, i, code), lv: E.level(ind, i, code) });
+ return { o, lv, k, e, hist };
+}
+function statusLine(I) {
+ if (I.lv === 'red') return h('sRed', { K: num(I.k) });
+ if (I.lv === 'watch') return I.o.status === 'above99' ? h('sWatch1') : h('sWatch');
+ if (I.lv === 'ok') return h('sOk');
+ return reason(I.o);
+}
+function renderClinic() {
+ st.clinic = defaultClinic();
+ const byUp = upz().filter(u => !RC.fixedUp || u === st.up).map(u => `<optgroup label="${h('upz', { u })}">` + ds.facilities.filter(f => f.up === u).map(f => { const l = clinicLevel(f.code); return `<option value="${esc(f.code)}"${f.code === st.clinic ? ' selected' : ''}>${esc(f.code)}${l ? h(l === 'red' ? 'optRed' : 'optWatch') : ''}</option>`; }).join('') + '</optgroup>').join('');
+ $('#pick').innerHTML = byUp;
+ const f = ds.facilities.find(x => x.code === st.clinic);
+ if (!f) { $('#cbody').innerHTML = ''; return; }
+ const col = lv => lv === 'red' ? 'var(--red)' : lv === 'watch' ? 'var(--amb)' : lv === 'ok' ? 'var(--g)' : 'var(--mut)';
+ let html = '';
+ for (const ind of ['cc', 'dia']) {
+  const I = indInfo(ind, f.code), o = I.o, rated = I.lv !== 'nr';
+  html += `<div class="ind"><div class="ih"><h3>${h(ind)}</h3>${chip(I.lv)}</div>`;
+  html += `<div class="big" style="color:${col(I.lv)}">${o.p != null && o.status !== 'error' ? pct(o.p) : '—'}</div>`;
+  if (o.n != null && o.status !== 'error') html += `<p>${h('cGot', { x: num(o.x), n: num(o.n) })}</p>`;
+  html += rated ? `<p class="mut">${h('cAvg', { a: pct(I.e.theta), l: pct(o.hi99) })}</p>` : '';
+  html += `<p style="font-weight:600;margin-top:6px">${statusLine(I)}</p>`;
+  html += `<div class="bars"><p class="mut" style="font-size:14px;margin-bottom:4px">${h('c6')}</p>` + I.hist.map(x => {
+   const ok = x.o.p != null && x.o.status !== 'error' && x.lv !== 'nr';
+   return `<div class="br"><span>${esc(mLabel(x.m, true))}</span><span class="trk">${ok ? `<i style="width:${(x.o.p * 100).toFixed(1)}%;background:${col(x.lv)}"></i><b style="left:${(x.o.hi99 * 100).toFixed(1)}%"></b>` : ''}</span><span class="num" style="text-align:right">${ok ? pct(x.o.p) : '—'}</span></div>`;
+  }).join('') + '</div></div>';
+ }
+ const order = ['cc', 'dia'].sort((a, b) => ({ red: 0, watch: 1 }[E.level(a, st.mi, f.code)] ?? 2) - ({ red: 0, watch: 1 }[E.level(b, st.mi, f.code)] ?? 2));
+ html += `<div class="tips"><h3>${h('imci')}</h3>` + order.map(ind => `<p class="mut" style="font-size:14px;margin-top:8px">${h(ind + 'Short')}</p><ul>${t(ind === 'cc' ? 'tipsCC' : 'tipsDia').map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('') + '</div>';
+ const myCases = casesNow().filter(c => c.code === f.code);
+ const latest = myCases[0];
+ let fl = '';
+ if (latest) { const s = caseState(latest); fl = `<br>${h('cFollow', { s: t(s.status) + (s.follow ? ' · ' + t(s.follow) : '') })}`; }
+ html += `<p class="sup">${h('sup', { u: f.up })}${fl}</p>`;
+ $('#cbody').innerHTML = html;
+ drawCard(f);
+}
+
+// ---------- feedback card (canvas) ----------
+let fontsReady = false;
+function drawCard(f) {
+ const cv = $('#card'), ctx = cv.getContext('2d');
+ const W = 600, H = 880, S = 2;
+ ctx.setTransform(S, 0, 0, S, 0, 0);
+ ctx.clearRect(0, 0, W, H);
+ const FF = '"Hind Siliguri", "Nirmala UI", "Noto Sans Bengali", sans-serif';
+ const font = (w, s) => ctx.font = `${w} ${s}px ${FF}`;
+ const C = { ink: '#13201a', mut: '#55655d', line: '#dbe4df', g: '#0b5d45', red: '#c8242f', amb: '#9a6400', okc: '#7d8c85', pan: '#f3f7f5' };
+ const lvCol = lv => lv === 'red' ? C.red : lv === 'watch' ? C.amb : lv === 'ok' ? C.g : C.mut;
+ const rr = (x, y, w, hh, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+ const wrap = (text, x, y, maxW, lh) => { const words = text.split(' '); let line = '', yy = y; for (const w of words) { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, yy); line = w; yy += lh; } else line = test; } if (line) ctx.fillText(line, x, yy); return yy; };
+ ctx.save(); rr(0, 0, W, H, 18); ctx.clip();
+ ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+ ctx.fillStyle = C.g; ctx.fillRect(0, 0, W, 112);
+ ctx.fillStyle = '#fff'; font(700, 27); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+ ctx.fillText(t('kTitle'), 30, 50);
+ font(400, 16); ctx.fillStyle = '#d3ede3'; ctx.fillText(t('kSub'), 30, 82);
+ ctx.textAlign = 'right'; font(600, 18); ctx.fillStyle = '#fff'; ctx.fillText(mLabel(ds.months[st.mi]), W - 30, 50);
+ font(400, 14); ctx.fillStyle = '#d3ede3'; ctx.fillText(t('app'), W - 30, 82);
+ ctx.textAlign = 'left'; ctx.fillStyle = C.ink; font(600, 19);
+ ctx.fillText(t('kClinic', { code: f.code, u: f.up }), 30, 150);
+ let y = 172;
+ for (const ind of ['cc', 'dia']) {
+  const I = indInfo(ind, f.code), o = I.o, lv = I.lv;
+  ctx.fillStyle = C.pan; rr(24, y, W - 48, 196, 12); ctx.fill(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
+  font(600, 17); ctx.fillStyle = C.ink; ctx.fillText(t(ind), 42, y + 32);
+  const lab = t(lv); font(600, 14); const lw = ctx.measureText(lab).width + 20;
+  ctx.fillStyle = lvCol(lv) + '22'; rr(W - 42 - lw, y + 14, lw, 26, 13); ctx.fill();
+  ctx.fillStyle = lvCol(lv); ctx.fillText(lab, W - 32 - lw, y + 32);
+  font(700, 50); ctx.fillStyle = lvCol(lv);
+  const big = o.p != null && o.status !== 'error' ? pct(o.p) : '—';
+  ctx.fillText(big, 42, y + 98);
+  const bx = 42 + Math.max(110, ctx.measureText(big).width + 22);
+  font(400, 15); ctx.fillStyle = C.ink;
+  let yy = y + 68;
+  if (o.n != null && o.status !== 'error') yy = wrap(t('cGot', { x: num(o.x), n: num(o.n) }), bx, yy, W - 50 - bx, 21) + 21;
+  ctx.fillStyle = C.mut; font(400, 14);
+  if (lv !== 'nr') wrap(t('cAvg', { a: pct(I.e.theta), l: pct(o.hi99) }).replace(' · ', ' ·  '), bx, yy, W - 50 - bx, 20);
+  else ctx.fillText(t(o.status === 'missing' ? 'missing' : o.status === 'error' ? 'error' : o.status === 'stockout' ? 'stockout' : o.status === 'orsso' ? 'orsso' : 'few'), bx, yy);
+  // 6-month bars
+  const n6 = I.hist.length, cw = (W - 84) / 6, base = y + 166, bh = 42;
+  I.hist.forEach((x, i) => {
+   const cx = 42 + i * cw + cw / 2, okr = x.o.p != null && x.o.status !== 'error' && x.lv !== 'nr';
+   ctx.fillStyle = '#e6ece9'; ctx.fillRect(cx - 16, base - bh, 32, bh);
+   if (okr) { ctx.fillStyle = lvCol(x.lv); const hh = Math.max(2, x.o.p * bh); ctx.fillRect(cx - 16, base - hh, 32, hh); ctx.fillStyle = C.ink; ctx.fillRect(cx - 21, base - x.o.hi99 * bh - 1, 42, 2); }
+   ctx.fillStyle = C.mut; font(400, 13); ctx.textAlign = 'center'; ctx.fillText(mLabel(x.m, true).split(' ')[0], cx, base + 19); ctx.textAlign = 'left';
+  });
+  y += 212;
+ }
+ const lvs = ['cc', 'dia'].map(i => E.level(i, st.mi, f.code));
+ const focus = lvs[1] === 'red' && lvs[0] !== 'red' ? 'dia' : lvs[0] === 'red' || lvs[0] === 'watch' ? 'cc' : lvs[1] === 'watch' ? 'dia' : 'cc';
+ font(700, 18); ctx.fillStyle = C.ink; ctx.fillText(t('kTodo'), 30, y + 18);
+ font(400, 15); let ty = y + 46;
+ for (const tip of t(focus === 'cc' ? 'tipsCC' : 'tipsDia')) { ctx.fillStyle = C.g; ctx.beginPath(); ctx.arc(36, ty - 5, 3.5, 0, 7); ctx.fill(); ctx.fillStyle = C.ink; ty = wrap(tip, 48, ty, W - 80, 22) + 30; }
+ ctx.fillStyle = C.line; ctx.fillRect(30, H - 52, W - 60, 1);
+ font(400, 14); ctx.fillStyle = C.mut; ctx.fillText(t('sup', { u: f.up }), 30, H - 24);
+ ctx.textAlign = 'right'; ctx.fillText(t('kFoot'), W - 30, H - 24); ctx.textAlign = 'left';
+ ctx.restore();
+ cv.setAttribute('aria-label', t('kTitle') + ', ' + f.code + ', ' + mLabel(ds.months[st.mi]));
+ if (!fontsReady && document.fonts) {
+  fontsReady = true;
+  Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 20px "Hind Siliguri"`, 'অআক্ষ Aa'))).then(() => { if (st.view === 'clinic') renderClinic(); }).catch(() => {});
+ }
+}
+
+// ---------- follow-up page ----------
+let editing = null;
+function renderActions() {
+ const all = casesNow().filter(c => !st.up || c.up === st.up);
+ const S = all.map(c => ({ c, s: caseState(c) }));
+ const n = k => S.filter(x => x.s.status === k).length;
+ const still = S.filter(x => x.s.follow === 'fStill').length;
+ $('#tally').innerHTML = [['tOpen', n('open'), 'var(--red)'], ['tPlanned', n('planned'), ''], ['tVisited', n('visited'), ''], ['tClosed', n('closed'), ''], ['tStill', still, 'var(--red)']].map(([k, v, c]) => `<span><b style="${c ? 'color:' + c : ''}">${num(v)}</b>${h(k)}</span>`).join('');
+ const fcol = k => k === 'fBack' ? 'c-ok' : k === 'fStill' ? 'c-red' : k === 'fWatch' ? 'c-watch' : 'c-nr';
+ $('#cases').innerHTML = S.length ? `<thead><tr><th>${h('thClinic')}</th><th>${h('thInd')}</th><th>${h('thSince')}</th><th>${h('thAction')}</th><th>${h('thNote')}</th><th>${h('thAfter')}</th>${RC.readOnly ? '' : '<th></th>'}</tr></thead><tbody>` + S.map(({ c, s }) => {
+  const a = s.last;
+  const st1 = `<span class="chip ${s.status === 'open' ? 'c-red' : s.status === 'closed' ? 'c-ok' : 'c-nr'}">${h(s.status)}</span>` + (a && a.date ? `<br><span class="mut num" style="font-size:14px">${esc(fmtDate(a.date))}</span>` : '') + (s.status === 'planned' && a.due ? `<br><span class="${s.overdue ? 'od' : 'mut'}" style="font-size:14px">${h('due', { d: fmtDate(a.due) })}${s.overdue ? ' · ' + h('overdue') : ''}</span>` : '');
+  return `<tr><td><b>${esc(c.code)}</b><br><span class="mut">${h('upz', { u: c.up })}</span></td><td>${h(c.ind + 'Short')}</td><td class="num">${esc(mLabel(ds.months[c.flagged]))}${c.ongoing ? '' : `<br><span class="mut" style="font-size:14px">${h('lastAbove', { m: mLabel(ds.months[c.end], true) })}</span>`}</td><td>${st1}</td><td class="note">${esc(noteText(a && a.note))}</td><td>${s.follow ? `<span class="chip ${fcol(s.follow)}">${h(s.follow)}</span>` : ''}</td>${RC.readOnly ? '' : `<td><button data-case="${esc(c.id)}">${h('upd')}</button></td>`}</tr>`;
+ }).join('') + '</tbody>' : `<tbody><tr><td>${h('noCases')}</td></tr></tbody>`;
+ renderForm();
+}
+function renderForm() {
+ const box = $('#form');
+ const c = editing && casesNow().find(x => x.id === editing);
+ if (!c) { box.hidden = true; box.innerHTML = ''; return; }
+ const s = caseState(c), a = s.last || {};
+ const types = ['visit', 'training', 'leaflet', 'supply', 'other'];
+ const tk = x => 'a' + x[0].toUpperCase() + x.slice(1);
+ box.hidden = false;
+ box.innerHTML = `<h2>${h('formFor', { code: c.code, ind: indName(c.ind) })}</h2>
+ <div class="g"><div><label for="f-type">${h('fAct')}</label><select id="f-type">${types.map(x => `<option value="${x}"${(a.type || 'visit') === x ? ' selected' : ''}>${h(tk(x))}</option>`).join('')}</select></div>
+ <div><label for="f-status">${h('fStatus')}</label><select id="f-status">${['planned', 'visited', 'closed'].map(x => `<option value="${x}"${(s.status === 'open' ? 'planned' : s.status) === x ? ' selected' : ''}>${h(x)}</option>`).join('')}</select></div>
+ <div><label for="f-date">${h('fDate')}</label><input type="date" id="f-date" value="${isoToday()}"></div>
+ <div><label for="f-due">${h('fDue')}</label><input type="date" id="f-due" value="${esc(a.due || '')}"></div></div>
+ <label for="f-note">${h('fmNote')}</label><textarea id="f-note"></textarea>
+ <div class="btns" style="margin-top:12px"><button class="pri" id="f-save">${h('save')}</button><button id="f-cancel">${h('cancel')}</button></div>`;
+}
+$('#cases').addEventListener('click', ev => { const b = ev.target.closest('button[data-case]'); if (!b) return; editing = b.dataset.case; renderForm(); $('#form').scrollIntoView({ block: 'nearest' }); const n = $('#f-note'); if (n) n.focus(); });
+$('#form').addEventListener('click', ev => {
+ if (ev.target.id === 'f-cancel') { editing = null; renderForm(); }
+ if (ev.target.id === 'f-save' && editing) {
+  const status = $('#f-status').value;
+  const entry = { date: $('#f-date').value || isoToday(), status, type: $('#f-type').value, note: $('#f-note').value.trim() };
+  if (status === 'planned' && $('#f-due').value) entry.due = $('#f-due').value;
+  (acts[editing] = acts[editing] || []).push(entry);
+  saveActs(); editing = null; renderActions(); renderDash();
+ }
+});
+$('#reset').addEventListener('click', () => { try { localStorage.removeItem(AKEY()); } catch (e) {} loadActs(); editing = null; renderActions(); renderDash(); });
+
+// ---------- SMS outbox ----------
+const bnD = x => String(x).replace(/\d/g, d => BD[d]);
+function l1Msg(f, ind, mi) {
+ const o = E.row(ind, mi, f.code), k = E.runLength(ind, mi, f.code), th = E.ev[ind][mi].theta, M = ds.months[mi], p = x => Math.round(x * 100);
+ const ib = { cc: 'সর্দি-কাশি', dia: 'রক্ত ছাড়া ডায়রিয়া' }[ind], ie = { cc: 'cough/cold', dia: 'diarrhoea without blood' }[ind];
+ return {
+  bn: `অ্যান্টিবায়োটিক ওয়াচ, ${bnM(M)}: ${f.code}-এ ${ib} নিয়ে আসা ${bnD(o.n)} শিশুর ${bnD(o.x)} জন (${bnD(p(o.p))}%) অ্যান্টিবায়োটিক পেয়েছে। জেলার গড় ${bnD(p(th))}%। টানা ${bnD(k)} মাস সীমার উপরে। সুপারভাইজার যোগাযোগ করবেন।`,
+  en: `Antibiotic Watch, ${enM(M)}: at ${f.code}, ${o.x} of ${o.n} children with ${ie} (${p(o.p)}%) got an antibiotic. District average ${p(th)}%. Above the limit ${k} months running. Your supervisor will contact you.`
+ };
+}
+function buildSMS() {
+ const mi = st.mi, M = ds.months[mi], out = { L1: [], L2: [], L3: [] };
+ const bnN = x => String(x).replace(/\d/g, d => BD[d]);
+ const indBn = { cc: 'সর্দি-কাশি', dia: 'রক্ত ছাড়া ডায়রিয়া' }, indEn = { cc: 'cough/cold', dia: 'diarrhoea without blood' };
+ const red = [];
+ for (const f of ds.facilities) for (const ind of ['cc', 'dia']) if (E.level(ind, mi, f.code) === 'red') red.push({ f, ind, o: E.row(ind, mi, f.code), k: E.runLength(ind, mi, f.code), th: E.ev[ind][mi].theta });
+ const p = x => Math.round(x * 100);
+ for (const r of red) out.L1.push({ to: t('rCHCP', { code: r.f.code }), up: r.f.up, ...l1Msg(r.f, r.ind, mi) });
+ const cases = casesNow();
+ for (const u of upz()) {
+  const rs = red.filter(r => r.f.up === u);
+  if (!rs.length) continue;
+  const stillBn = [], stillEn = [];
+  for (const c of cases.filter(c => c.up === u && c.end === mi)) if (caseState(c).follow === 'fStill') { stillBn.push(c.code); stillEn.push(c.code); }
+  out.L2.push({ to: t('rUH', { u }), up: u,
+   bn: `অ্যান্টিবায়োটিক ওয়াচ, ${bnM(M)}, উপজেলা ${u}: রেড ফ্ল্যাগ ${bnN(rs.length)}টি: ${rs.map(r => `${r.f.code} ${indBn[r.ind]} ${bnN(p(r.o.p))}%`).join('; ')}।` + (stillBn.length ? ` পরিদর্শনের পরেও সীমার উপরে: ${stillBn.join(', ')}।` : '') + ' সাপোর্টিভ সুপারভিশনের পরিকল্পনা করে ট্র্যাকারে লিখুন।',
+   en: `Antibiotic Watch, ${enM(M)}, Upazila ${u}: ${rs.length} red ${rs.length === 1 ? 'flag' : 'flags'}: ${rs.map(r => `${r.f.code} ${indEn[r.ind]} ${p(r.o.p)}%`).join('; ')}.` + (stillEn.length ? ` Still above after a visit: ${stillEn.join(', ')}.` : '') + ' Please plan supportive supervision and record it in the tracker.' });
+ }
+ const q = E.quality(mi);
+ for (const u of upz()) {
+  const is = q.issues.filter(x => x.up === u);
+  if (!is.length) continue;
+  const bnI = is.map(x => x.type === 'missing' ? `${x.code} রিপোর্ট আসেনি${x.k > 1 ? ` (টানা ${bnN(x.k)} মাস)` : ''}` : x.type === 'error' ? `${x.code} হিসাব মিলছে না` : x.type === 'abxso' ? `${x.code} অ্যান্টিবায়োটিক মজুত নেই` : `${x.code} ORS/জিংক মজুত নেই`);
+  const enI = is.map(x => x.type === 'missing' ? `${x.code} report missing${x.k > 1 ? ` (${x.k} months)` : ''}` : x.type === 'error' ? `${x.code} numbers don't add up` : x.type === 'abxso' ? `${x.code} antibiotic stock-out` : `${x.code} ORS/zinc stock-out`);
+  out.L3.push({ to: t('rStat', { u }), up: u, bn: `তথ্য ও মজুত যাচাই, ${bnM(M)}, উপজেলা ${u}: ${bnI.join('; ')}। অনুগ্রহ করে দেখুন।`, en: `Data and stock check, ${enM(M)}, Upazila ${u}: ${enI.join('; ')}. Please check.` });
+ }
+ return out;
+}
+function renderSMS() {
+ const out = buildSMS();
+ $('#s-title').textContent = t('sTitle', { m: mLabel(ds.months[st.mi]) });
+ let total = 0, segs = 0;
+ const lv = (RC.sms || ['L1', 'L2', 'L3']).map(L => {
+  const list = out[L].filter(x => !st.up || x.up === st.up);
+  return `<div class="lvl"><h2>${h(L)} <small>${h(L + 's')}</small></h2>` + (list.length ? `<div class="sgrid">` + list.map(x => {
+   const sg = AW.segments(x.bn); total++; segs += sg.seg;
+   return `<div class="msg"><div class="to"><span>${esc(x.to)}</span><span class="chip c-nr">${h('notSent')}</span></div><div class="bubble" lang="bn">${esc(x.bn)}</div>${st.lang === 'en' ? `<div class="tr">${h('inEn')}${esc(x.en)}</div>` : ''}<div class="meta"><span>${h('segs', { len: num(sg.len), seg: num(sg.seg), enc: sg.enc })}</span><button data-copy="${esc(x.bn)}">${h('copy')}</button></div></div>`;
+  }).join('') + '</div>' : `<p class="mut" style="margin-top:8px">${h('noMsg')}</p>`) + '</div>';
+ }).join('');
+ $('#sms').innerHTML = `<p style="margin-top:14px;font-weight:600">${h('sTot', { m: num(total), s: num(segs) })}</p>` + lv;
+}
+$('#sms').addEventListener('click', async ev => {
+ const b = ev.target.closest('button[data-copy]'); if (!b) return;
+ try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = t('copied'); } catch (e) { b.textContent = '—'; }
+ setTimeout(() => { b.textContent = t('copy'); }, 1600);
+});
+
+// ---------- CHCP messages ----------
+function renderInbox() {
+ const el = $('#inbox'); if (!el) return;
+ const f = ds.facilities.find(x => x.code === defaultClinic()); if (!f) { el.innerHTML = ''; return; }
+ const items = [];
+ for (let mi = st.mi; mi >= 0; mi--) for (const ind of ['cc', 'dia']) if (E.level(ind, mi, f.code) === 'red') items.push({ mi, ind, ...l1Msg(f, ind, mi) });
+ el.innerHTML = items.length ? items.map(x => {
+  const sg = AW.segments(x.bn);
+  return `<div class="msg"><div class="to"><span>${h('inMonth', { m: mLabel(ds.months[x.mi]) })} · ${esc(f.code)}</span><span class="chip c-red">${h('red')}</span></div><div class="bubble" lang="bn">${esc(x.bn)}</div>${st.lang === 'en' ? `<div class="tr">${h('inEn')}${esc(x.en)}</div>` : ''}<div class="meta"><span>${h('segs', { len: num(sg.len), seg: num(sg.seg), enc: sg.enc })}</span></div></div>`;
+ }).join('') : `<p class="mut" style="margin-top:14px">${h('inNone', { m: mLabel(ds.months[st.mi]) })}</p>`;
+}
+
+// ---------- district: upazila comparison ----------
+function renderUpazilas() {
+ const el = $('#utab'); if (!el) return;
+ const mi = st.mi, q = E.quality(mi), cases = casesNow(), RATED = ['ok', 'above95', 'above99'];
+ const rows = upz().map(u => {
+  const fs = ds.facilities.filter(f => f.up === u);
+  const lvs = ['cc', 'dia'].flatMap(ind => fs.map(f => E.level(ind, mi, f.code)));
+  const cs = cases.filter(c => c.up === u).map(c => ({ c, s: caseState(c) }));
+  const rate = ind => { let sx = 0, sn = 0; for (const o of E.ev[ind][mi].rows) if (o.up === u && RATED.includes(o.status)) { sx += o.x; sn += o.n; } return sn ? sx / sn : null; };
+  return { u, comp: q.comp.find(c => c.up === u), red: lvs.filter(x => x === 'red').length, watch: lvs.filter(x => x === 'watch').length,
+   noAct: cs.filter(x => x.c.ongoing && x.s.status === 'open').length, over: cs.filter(x => x.s.overdue).length,
+   still: cs.filter(x => x.c.end === mi && x.s.follow === 'fStill').length, cc: rate('cc'), dia: rate('dia') };
+ }).sort((a, b) => b.red - a.red || b.over - a.over || (a.u < b.u ? -1 : 1));
+ const k = rows.filter(r => r.red).length;
+ $('#u-title').textContent = t('uTitle', { k, K: num(k), U: num(rows.length), m: mLabel(ds.months[mi]) });
+ const cell = (v, bad) => `<td class="r num"${v && bad ? ' style="color:var(--red);font-weight:700"' : ''}>${num(v)}</td>`;
+ el.innerHTML = `<thead><tr><th>${h('thUp')}</th><th class="r">${h('thReports')}</th><th class="r">${h('thRedF')}</th><th class="r">${h('thWatchF')}</th><th class="r">${h('thNoAct')}</th><th class="r">${h('thOver')}</th><th class="r">${h('thStill')}</th><th class="r">${h('thCC')}</th><th class="r">${h('thDia')}</th></tr></thead><tbody>` +
+  rows.map(r => `<tr class="go" data-up="${esc(r.u)}" tabindex="0"><td><b>${h('upz', { u: r.u })}</b></td><td class="r num">${num(r.comp.got)}/${num(r.comp.expected)}</td>${cell(r.red, 1)}${cell(r.watch)}${cell(r.noAct, 1)}${cell(r.over, 1)}${cell(r.still, 1)}<td class="r num">${pct(r.cc)}</td><td class="r num">${pct(r.dia)}</td></tr>`).join('') + '</tbody>';
+}
+{
+ const go = ev => { const tr = ev.target.closest('tr[data-up]'); if (tr && (ev.type === 'click' || ev.key === 'Enter')) { st.up = tr.dataset.up; saveUI(); renderAll(); location.hash = 'dashboard'; } };
+ $('#utab').addEventListener('click', go); $('#utab').addEventListener('keydown', go);
+}
+
+// ---------- data/MIS: reporting grid ----------
+let gOnly = true;
+function renderGrid() {
+ const el = $('#gtab'); if (!el) return;
+ const mi = st.mi, ms = []; for (let i = Math.max(0, mi - 5); i <= mi; i++) ms.push(i);
+ const q = E.quality(mi), fs = facs();
+ const got = fs.filter(f => ds.get(f.code, mi)).length, probs = q.issues.filter(x => !st.up || x.up === st.up).length;
+ $('#g-title').textContent = t('gTitle', { m: mLabel(ds.months[mi]), got: num(got), N: num(fs.length), p: probs, P: num(probs) });
+ const cellOf = (code, i) => {
+  const d = ds.get(code, i); if (!d) return [['✕', 'g-bad']];
+  const out = [];
+  if (['cc', 'dia'].some(ind => E.row(ind, i, code).status === 'error')) out.push(['!', 'g-bad']);
+  if (d.abxSO) out.push(['A', 'g-so']); if (d.orsSO) out.push(['Z', 'g-so']);
+  return out.length ? out : [['✓', 'g-ok']];
+ };
+ const rows = fs.map(f => ({ f, cells: ms.map(i => cellOf(f.code, i)) })).filter(r => !gOnly || r.cells.some(c => c[0][0] !== '✓'));
+ const key = t('gKey'), kt = Object.fromEntries(key);
+ $('#gkey').innerHTML = key.map(([sy, l]) => `<span><span class="gk ${sy === '✓' ? 'g-ok' : sy === '✕' || sy === '!' ? 'g-bad' : 'g-so'}">${esc(sy)}</span> ${esc(l)}</span>`).join('');
+ $('#gcount').textContent = t('gCount', { N: num(rows.length) });
+ el.innerHTML = `<thead><tr><th>${h('thClinic')}</th>${ms.map(i => `<th class="c">${esc(mLabel(ds.months[i], true).split(' ')[0])}</th>`).join('')}</tr></thead><tbody>` +
+  rows.map(r => `<tr><td><b>${esc(r.f.code)}</b></td>${r.cells.map(c => `<td class="c"><span class="cell">${c.map(([sy, k]) => `<span class="gk ${k}" title="${esc(kt[sy])}" aria-label="${esc(kt[sy])}">${esc(sy)}</span>`).join('')}</span></td>`).join('')}</tr>`).join('') + '</tbody>';
+ $('#gonly').textContent = gOnly ? t('gAll') : t('gOnly');
+ $('#gdq').innerHTML = dqHTML(mi);
+}
+$('#gonly').addEventListener('click', () => { gOnly = !gOnly; renderGrid(); });
+$('#gupz').addEventListener('change', ev => { st.up = ev.target.value; saveUI(); renderAll(); });
+
+// ---------- own data ----------
+function toCSV(d) {
+ const lines = ['facility,upazila,month,cc_cases,cc_abx,dia_cases,dia_abx,reported,abx_stockout,orszinc_stockout'];
+ for (const f of d.facilities) d.months.forEach((m, i) => { const r = d.get(f.code, i); if (r) lines.push([f.code, f.up, m, r.ccN, r.ccAbx, r.diaN, r.diaAbx, 1, r.abxSO ? 1 : 0, r.orsSO ? 1 : 0].join(',')); });
+ return lines.join('\n');
+}
+function useData(d) {
+ ds = d; E = AW.run(ds); st.mi = E.M - 1; st.up = ''; st.clinic = ''; editing = null; loadActs(); renderAll();
+}
+$('#csvrun').addEventListener('click', () => {
+ try { const d = AW.fromCSV($('#csvin').value); if (!d.facilities.length || !d.months.length) throw new Error('no rows'); useData(d); $('#csvmsg').textContent = t('csvOk', { f: num(d.facilities.length), m: num(d.months.length) }); }
+ catch (e) { $('#csvmsg').textContent = t('csvErr', { e: e.message }); }
+});
+$('#csvback').addEventListener('click', () => { useData(AW.makeDemo()); $('#csvmsg').textContent = ''; });
+$('#csvfile').addEventListener('change', ev => { const file = ev.target.files[0]; if (!file) return; file.text().then(x => { $('#csvin').value = x; }); });
+$('#cp-demo').addEventListener('click', async () => { try { await navigator.clipboard.writeText(toCSV(AW.makeDemo())); $('#csvmsg').textContent = t('cpOk'); } catch (e) { $('#csvmsg').textContent = t('cpNo'); } });
+
+// ---------- downloads (when the viewer allows) ----------
+let dl = null;
+function monthCSV() {
+ const L = ['facility,upazila,month,indicator,children,antibiotic,rate_pct,limit95_pct,limit998_pct,status'];
+ for (const ind of ['cc', 'dia']) for (const f of ds.facilities) {
+  const o = E.row(ind, st.mi, f.code), lv = E.level(ind, st.mi, f.code);
+  const r = x => x == null || isNaN(x) ? '' : (x * 100).toFixed(1);
+  L.push([f.code, f.up, ds.months[st.mi], ind === 'cc' ? 'cough_cold' : 'diarrhoea_no_blood', o.n ?? '', o.x ?? '', o.status === 'error' ? '' : r(o.p), r(o.hi95), r(o.hi99), lv === 'nr' ? o.status : lv].join(','));
+ }
+ return L.join('\n');
+}
+const saveMonth = async () => { if (!dl) return; try { await dl.save({ filename: `antibiotic_watch_${ds.months[st.mi]}.csv`, data: monthCSV() }); } catch (e) {} };
+$('#dl-month').addEventListener('click', saveMonth); $('#dl-grid').addEventListener('click', saveMonth);
+$('#dl-card').addEventListener('click', () => {
+ if (!dl) return;
+ $('#card').toBlob(async b => { try { await dl.save({ filename: `feedback_card_${st.clinic}_${ds.months[st.mi]}.png`, data: b }); $('#dl-msg').textContent = t('dlOk'); } catch (e) { $('#dl-msg').textContent = t('dlNo'); } }, 'image/png');
+});
+try { window.claude?.use?.('downloads')?.then(x => { dl = x; if (dl) for (const id of ['#dl-month', '#dl-card', '#dl-grid']) $(id).hidden = false; }).catch(() => {}); } catch (e) {}
+
+// ---------- routing and controls ----------
+const VIEWS = RC.views;
+function show() {
+ const v = (location.hash || '').slice(1);
+ st.view = VIEWS.includes(v) ? v : VIEWS[0];
+ for (const sec of $$('main > section.view')) sec.hidden = sec.id !== 'v-' + st.view;
+ for (const a of $$('nav.tabs a')) { if (a.dataset.v === st.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+ if (st.view === 'clinic') renderClinic();
+ requestAnimationFrame(() => { drawFunnel(); drawTrend(); });
+}
+function renderAll() { applyStatic(); renderDash(); renderActions(); renderSMS(); renderInbox(); renderUpazilas(); renderGrid(); if (st.view === 'clinic') renderClinic(); }
+$('#month').addEventListener('change', ev => { st.mi = +ev.target.value; renderAll(); });
+$('#upz').addEventListener('change', ev => { st.up = ev.target.value; saveUI(); renderAll(); });
+$('#i-cc').addEventListener('click', () => { st.ind = 'cc'; saveUI(); renderAll(); });
+$('#i-dia').addEventListener('click', () => { st.ind = 'dia'; saveUI(); renderAll(); });
+$('#l-en').addEventListener('click', () => { st.lang = 'en'; saveUI(); renderAll(); });
+$('#l-bn').addEventListener('click', () => { st.lang = 'bn'; saveUI(); renderAll(); });
+$('#pick').addEventListener('change', ev => { st.clinic = ev.target.value; saveUI(); renderClinic(); renderInbox(); });
+window.addEventListener('hashchange', show);
+const roF = new ResizeObserver(() => drawFunnel()); roF.observe(svgEl('#funnel'));
+const roT = new ResizeObserver(() => drawTrend()); roT.observe(svgEl('#trend'));
+if (RC.readOnly) $('#savenote').dataset.t = 'roNote';
+loadActs();
+renderAll();
+show();
+}
+
+</script>
+</body>
+</html>
