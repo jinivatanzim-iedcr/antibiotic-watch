@@ -1,0 +1,37 @@
+name: Android build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**', 'supabase/**', 'dev/auth_shim.sql', '.github/workflows/android.yml']
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - name: Build the web app
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -n "$VITE_SUPABASE_URL" ]; then npx vite build; else npx vite build --mode demo; fi
+      - run: npx cap sync android
+      - name: Debug APK (installable straight away)
+        working-directory: app/android
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+      - name: Release AAB (unsigned)
+        working-directory: app/android
+        run: ./gradlew --no-daemon bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: antibiotic-watch-android
+          path: |
+            app/android/app/build/outputs/apk/**/*.apk
+            app/android/app/build/outputs/bundle/**/*.aab
